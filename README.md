@@ -13,6 +13,7 @@ A thunderstorm broke the good witch's wand and broom. She fell onto a monster is
 - **Change spell**: number keys 1–9, 0 and -, or Q / E, the mouse wheel, or the buttons at the bottom of the screen.
 - **Magic shots**: you have 💫 30, and every spell you cast uses one. When they run out, click the witch (or press **R**). She asks "What spell do you want to do?" Pick one and enter its password from memory to get 30 shots again. If you forget, there's a "Peek in notebook 📓" button.
 - **H**: drink a 🧪 potion.
+- **B**: eat 🍞 bread. The witch gets hungry (watch the 🍞 bar at the top). If it runs out, she loses a heart every 15 seconds until she eats!
 - **P**: pause.
 - The 📜 mission line in the top-left corner always says what to do next.
 
@@ -24,6 +25,12 @@ A thunderstorm broke the good witch's wand and broom. She fell onto a monster is
   - 🛡️ House shield crystal: 60 coins
   - 🔮 New wand, which makes every spell do +1 damage: 150 coins
   - 🧹 New broom, which flies you home and wins the game: 300 coins
+  - 🤝 **Trade with the villagers**: swap money, hearts and magic power (💫 shots).
+    - 💰5 → 🍞 bread
+    - 💫10 → 🍞 bread
+    - 💫10 → 💰8
+    - 💰30 → ❤️ +1 heart
+    - ❤️ 1 heart → 💰20
 - Monsters chase you and drop 💰 coins. Every island has lots of them, Home Island too. At night more come out, including wolves.
 
 **Flying to other islands**

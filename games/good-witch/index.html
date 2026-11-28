@@ -46,6 +46,12 @@
     #hearts { letter-spacing: 1px; font-size: 14px; }
     #ammo.low { color: #ff8a8a; }
     #ammo.empty { color: #ff5a5a; animation: bump 0.6s ease-in-out infinite; }
+    /* Hunger bar */
+    #food { display: inline-flex; align-items: center; gap: 4px; }
+    #food .foodbar { width: 60px; height: 9px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; display: inline-block; }
+    #food .foodbar i { display: block; height: 100%; width: 100%; background: #4cc38a; transition: width 0.3s; }
+    #food.low { animation: bump 0.8s ease-in-out infinite; }
+    .trade-title { font-weight: 800; margin: 12px 0 2px; text-align: left; }
 
     .powers {
       position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
@@ -183,11 +189,13 @@
     <a class="hud-btn" href="../../index.html">← Home</a>
     <span id="hearts"></span>
     <span id="ammo" title="Magic shots. Click the witch (or press R) to recharge.">💫 30</span>
+    <span id="food" title="Hunger: eat bread (B) before it runs out!">🍞 <span class="foodbar"><i id="foodBar"></i></span></span>
     <span class="grow"></span>
     <span id="dayLabel">☀️ Day 1</span>
     <span class="coins">💰 <span id="coins">0</span></span>
     <button class="hud-btn" id="bookBtn" type="button" title="Spell notebook: your spell passwords">📓</button>
     <button class="hud-btn" id="potionBtn" type="button" title="Drink a potion (H)">🧪 <span id="potions">0</span></button>
+    <button class="hud-btn" id="breadBtn" type="button" title="Eat bread (B)">🍞 <span id="bread">2</span></button>
     <span>✨ <span id="found">1</span>/11</span>
     <button class="hud-btn" id="pauseBtn" type="button">Pause</button>
   </div>
