@@ -148,6 +148,48 @@ You start with nothing: just an old backpack and a bench in the park. Can you be
 - **🐾 Pets**: adopt a 🐶 dog or a 🐱 cat at the Pet Shop on Home Lane. Your pet follows you everywhere! Buy 🦴 dog food or 🐟 cat food, and a 🎾 toy. They go in your backpack, so you can feed your pet and play with it. Your pet tells you when it's hungry or bored.
 - **Win**: check the 🏆 Richest list at the 🏛️ Town Hall. Get to #1!
 
+### Forest Life 🌲🦌
+You live all by yourself in a big, wild forest. It's 3 screens wide and 3 screens tall! The screen follows you as you walk, and a little map in the corner shows where you are, your 🏕️ camp, your friends (yellow dots) and wolves and bears (red dots).
+
+- **Walk**: click anywhere. Click things to use them:
+  - 🌲 trees for wood and 🪨 rocks for stones
+  - 🌿 bushes for 🍓 berries, 🍎 apple trees and 🍄 mushrooms (some taste funny!)
+  - Everything grows back every morning.
+- **Your needs**: ❤️ health, 🍗 food, 💧 water and 😴 energy. Drink from the river. If you run out of food or water, you lose health. If your health runs out, you faint and start again.
+- **Night** gets really dark, so you can only see a little circle around you. You get a 🥱 warning when you're getting sleepy, and a big one before you fall asleep on the ground.
+- **🎒 Your bag** holds 20 things. Keep the rest in the 🧰 **chest** at your camp. It works like a Minecraft chest: click something to pick it up ✋, then click the other box to put it there.
+- **🛠️ The crafting table** at your camp makes things, using wood and stones from your bag and your chest:
+  - 🔥 campfire: cook meat and fish, and wolves stay away
+  - 🎣 fishing rod: click the river, throw your line in and wait. When the rod shakes, click fast to pull! Click too early and you scare the fish.
+    - 🐟 Thin fish are easy to catch.
+    - 🐡 A big fat fish makes the rod shake SUPER hard. Catch it and you get 2 fish! But sometimes it drags your line away and your rod snaps 💥, so you have to make a new one.
+  - 🪣 bucket: fill it with water at the river, carry it back to camp, and drink it later (from your bag or at the campfire)
+  - 🔱 spear: fight twice as hard
+  - ⛺ big tent: it covers your whole camp, with your 🛏️ bed, 🧰 chest and 🛠️ crafting table inside (the campfire stays outside). Only your animal friends can come inside. Wild animals and monsters have to stay out, so you're safe in there!
+  - 🛢️ water tank: pour your bucket in (4 cups), then press the tap for a cup of water
+  - 🛖 log cabin: a real house over your whole camp, totally safe from monsters
+- **🐇 Animals**: rabbits, squirrels, deer and ducks, plus big ones (🐴 wild horses and 🦬 bison):
+  - **Feed** one and it becomes your friend forever, and you can never hunt a friend. Friends walk around the forest on their own (yellow dots on the little map).
+  - Friends help you! When a friend finds berries, apples, mushrooms or stones, it runs to you to tell you (❗) and leads you there. Follow it!
+  - When a friend gets hungry, it comes and **nudges** you (🍓❓). Click it to give it food.
+  - When a wolf or bear comes close, your friends **run around and around you** (⚠️) to warn you!
+  - **Big friends fight for you!** 🦌 deer, 🐴 wild horses and 🦬 bison sometimes charge at monsters (💪) and beat them. The bison hits extra hard. When they win, they bring you the meat.
+  - **Name your friends!** When you make a new friend you get to name it. Click a friend to change its name.
+  - **💬 Talk to your friends** in the talk box:
+    - "Can you look for rocks?" (or berries, apples, mushrooms, wood): they go look and come tell you when they find some.
+    - "Come here!": they come to you.
+    - "Go play!": they stop looking and just explore.
+    - Say a friend's name (or "bunny", "squirrel"...) and only that friend listens, like "Cookie, can you look for rocks?"
+- The forest doesn't have too much food or stones, so it feels real. Each tree, bush or rock only gives a little each day, and fish are tricky to catch.
+  - You can **hunt** wild animals anytime (never your friends). Cook the 🥩 meat at your campfire, because raw meat makes your tummy hurt!
+- **Monsters** chase you and bite! Click them to fight. If you win, you get their meat:
+  - 🐺 wolves
+  - 🐗 wild boars
+  - 🐍 snakes
+  - 🐻 bears (big and rare, from day 2)
+
+  Monsters show up a lot: up to 5 in the daytime, and up to 9 at night! Stay near your campfire or inside your tent or cabin.
+
 ## Emojis
 All the games show the same emoji pictures on every computer, iPad and phone. They come from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). The good witch has her own picture (`assets/witch.svg`), based on Twemoji, with long brown hair and a blue headband. The code that does this is in `js/emoji.js`.
 
