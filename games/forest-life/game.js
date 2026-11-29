@@ -474,7 +474,7 @@
       a.fightTarget = m;
       a.fightCd = 0.5;
       say(`${def.icon} ${friendName(a.fd)} is charging at the ${md.name} to protect you! 💪`);
-      bubble(a, "I'll protect you! 💪");
+      bubble(a, "💪");
     }
     a.tx = m.x; a.ty = m.y;
     a.fightCd -= dt;
@@ -569,7 +569,7 @@
     if (w) {
       friends.forEach((a, i) => {
         a.fd.wish = w.kind;
-        bubble(a, pick(["Okay!", "Sure!", "On it!", "Yes yes!"]) + ` ${w.icon}🔍`);
+        bubble(a, `${w.icon}🔍`); // animals don't talk, they just show a picture
         if (a.mode === "roam") a.modeT = 2 + i * 3; // start looking right away
       });
       save();
@@ -577,18 +577,18 @@
       return;
     }
     if (/(come|here|help me|where are you)/.test(t)) {
-      friends.forEach((a) => { if (a.mode === "roam") { a.mode = "visit"; bubble(a, "Coming! 🏃"); } });
+      friends.forEach((a) => { if (a.mode === "roam") { a.mode = "visit"; bubble(a, "🏃"); } });
       say(`${who} ${friends.length > 1 ? "are" : "is"} coming to you!`);
       return;
     }
     if (/(stop|nothing|never ?mind|play|explore)/.test(t)) {
-      friends.forEach((a) => { a.fd.wish = null; bubble(a, "Yay, playtime! 😄"); });
+      friends.forEach((a) => { a.fd.wish = null; bubble(a, "😄"); });
       save();
       say(`Okay! ${who} will just explore the forest and find whatever ${friends.length > 1 ? "they like" : "it likes"}.`);
       return;
     }
     if (/(hi|hello|hey|love|thank|good|friend)/.test(t) || named.length) {
-      friends.forEach((a) => bubble(a, pick(["💛", "Hi! 💛", "*happy wiggle* 💛"])));
+      friends.forEach((a) => bubble(a, pick(["💛", "💛😊", "😊"])));
       say(`${who} ${friends.length > 1 ? "are" : "is"} so happy you talked to ${friends.length > 1 ? "them" : "it"}! 💛`);
       return;
     }
