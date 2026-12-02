@@ -33,11 +33,31 @@
     battery: { icon: "🔋", name: "battery" },
     fuse: { icon: "🔌", name: "fuse" },
     gear: { icon: "⚙️", name: "gear" },
+    ring: { icon: "💍", name: "ring" },
+    orb: { icon: "🔮", name: "magic orb" },
+    crystal: { icon: "💎", name: "crystal" },
   };
   const COLORS = { red: "🟥", blue: "🟦", green: "🟩", yellow: "🟨" };
   const NOTES = ["Do", "Re", "Mi", "Fa", "Sol"];
   const NOTE_ICONS = { Do: "🔴", Re: "🟠", Mi: "🟡", Fa: "🟢", Sol: "🔵" };
   const SYMBOLS = ["🌙", "⭐", "☀️", "⚡"];
+  // Level 3 and 4 things
+  const RAINBOW = ["red", "orange", "yellow", "green", "blue", "purple"];
+  const RAINBOW_ICONS = { red: "🔴", orange: "🟠", yellow: "🟡", green: "🟢", blue: "🔵", purple: "🟣" };
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const FRUITS = ["🍎", "🍐", "🍊", "🍋", "🍇", "🍌"];
+  const countPairs = (w, t) => { let n = 0; for (let i = 0; i < w.length; i++) for (let j = i + 1; j < w.length; j++) if (w[i] + w[j] === t) n++; return n; };
+  const RIDDLES = [
+    { q: "I have hands, but I can't clap.", a: "🕰️" },
+    { q: "I have keys, but I can't open any locks.", a: "🎹" },
+    { q: "The more of me you take, the more you leave behind.", a: "👣" },
+    { q: "I have to be broken before you can use me.", a: "🥚" },
+    { q: "I'm full of holes, but I can still hold water.", a: "🧽" },
+    { q: "I have a neck, but no head.", a: "🍾" },
+    { q: "I have a thumb and four fingers, but I'm not alive.", a: "🧤" },
+    { q: "I have four legs, but I can't walk.", a: "🪑" },
+  ];
+  const pad2 = (n) => String(n).padStart(2, "0");
   const LAB_ICONS = ["🧪", "⚗️", "🧫", "🧲"];
 
   // New answers for every round (same puzzles, different answers!)
@@ -52,6 +72,47 @@
       const shield = rint(1, 3), red = rint(1, 5);
       const shelf = shuffle([...Array(red).fill("📕"), ...Array(rint(2, 4)).fill("📗"), ...Array(rint(2, 4)).fill("📘"), ...Array(rint(1, 3)).fill("📙")]);
       return { code: [d1, d2, d3, d4], mapIcons, colors, shield, shelf, book: red + shield };
+    }
+    if (level === 3) {
+      // Garden: a 3-letter word hidden in rose bushes. Tower: the day they met, as numbers. Chapel: candles in rainbow order.
+      const words = ["HUG", "JOY", "SUN", "SKY", "DEW", "BUD", "PIE", "KIT", "OWL", "BEE"];
+      const word = pick(words);
+      const fakeWord = pick(words.filter((w) => w !== word));
+      const month = rint(1, 12), day = rint(1, 28);
+      const candles = shuffle(RAINBOW).slice(0, 4).sort((a, b) => RAINBOW.indexOf(a) - RAINBOW.indexOf(b));
+      let candleShow = shuffle(candles);
+      while (candleShow.join() === candles.join()) candleShow = shuffle(candles);
+      return { word, fakeWord, month, day, candles, candleShow };
+    }
+    if (level === 4) {
+      // Mirrors: start at the star and follow 3 arrows on a 3x3 grid
+      let r0, c0, r, c, moves;
+      do {
+        r0 = rint(0, 2); c0 = rint(0, 2); r = r0; c = c0; moves = [];
+        while (moves.length < 3) {
+          const opts = [];
+          if (c < 2) opts.push(["→", 0, 1]);
+          if (c > 0) opts.push(["←", 0, -1]);
+          if (r < 2) opts.push(["↓", 1, 0]);
+          if (r > 0) opts.push(["↑", -1, 0]);
+          const back = { "→": "←", "←": "→", "↑": "↓", "↓": "↑" }[moves[moves.length - 1]];
+          const m = pick(opts.filter((o) => o[0] !== back)); // never walk straight back
+          moves.push(m[0]); r += m[1]; c += m[2];
+        }
+      } while (r === r0 && c === c0);
+      // Scale: exactly TWO fruits add up to the magic weight (and only one pair works)
+      let weights, pair, weight;
+      do {
+        weights = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, FRUITS.length);
+        const i = rint(0, FRUITS.length - 1);
+        let j = rint(0, FRUITS.length - 1);
+        while (j === i) j = rint(0, FRUITS.length - 1);
+        pair = [i, j].sort();
+        weight = weights[i] + weights[j];
+      } while (countPairs(weights, weight) !== 1);
+      // Vault: 3 riddles
+      const riddles = shuffle(RIDDLES.map((_, k) => k)).slice(0, 3);
+      return { start: [r0, c0], moves, target: [r, c], weights, pair, weight, riddles };
     }
     // Ballroom: notes are mixed up with order numbers; the heart door wants TWICE the dead roses
     const notes = shuffle(NOTES);
@@ -88,6 +149,17 @@
   const flag = (k) => !!run().flags[k];
   const setFlag = (k) => { run().flags[k] = 1; save(); };
   let held = null; // the item you're holding
+  // Some things hide their clue: the first time you look, you find nothing (or the Trickster says so)...
+  // but if you search again, you find it! Returns true once you've searched enough times.
+  function searchAgain(id, need, msgs) {
+    const k = "s_" + id;
+    const n = (run().flags[k] || 0) + 1;
+    run().flags[k] = n;
+    save();
+    if (n >= need) return true;
+    say(msgs[Math.min(n - 1, msgs.length - 1)] + "  🔍");
+    return false;
+  }
 
   // ---------- Spooky sounds (made by the computer, no files needed) ----------
   let audio = null;
@@ -255,10 +327,11 @@
     // ===== Level 1, Room 1: exciting =====
     {
       name: "The Explorer's Bedroom", mood: "exciting", style: "exciting",
-      intro: { art: "🚪💥🧭", title: "Level 1: CRASH!", text: "The big front door slams shut behind you and Lily! You're locked in an old explorer's bedroom. The door out has a lock with <b>4 numbers</b>. The explorer hid the code in pieces all over the room: ① ② ③ ④. Find them all, and figure them out!" },
+      intro: { art: "🚪💥🧭", title: "Level 1: CRASH!", text: "The big front door slams shut behind you and Lily! You're locked in an old explorer's bedroom. The door out has a lock with <b>4 numbers</b>. The explorer hid the code in pieces all over the room: ① ② ③ ④. Find them all, and figure them out!<br><br>🔍 <b>Tip:</b> some things hide their clues. The first time you look, you might find nothing, or the 😈 Trickster might say \"there's nothing here!\" Look again! It's not a bug, it's a trick!" },
       things: [
         { id: "rug", icon: "🟫", label: "Rug", x: 22, y: 86, size: 46, click() {
           if (flag("rug")) return say("Just a dusty old rug.");
+          if (!searchAgain("rug", 2, ["You look at the rug. Just a dusty old rug... nothing here."])) return;
           setFlag("rug"); give("key");
           say("You lift the dusty rug... *cough cough*... and find a 🗝️ small key!");
         } },
@@ -295,6 +368,7 @@
           say("It's too dark under the bed to see anything...");
         } },
         { id: "pillow", icon: "💤", label: "Pillow", x: 30, y: 60, size: 30, click() {
+          if (!flag("pillow") && !searchAgain("pillow", 3, ["Just a soft, fluffy pillow. Nothing here.", "😈 A voice laughs: \"There's NOTHING in the pillow! Go away!\" ...It's the Trickster!"])) return;
           setFlag("pillow");
           look("💤📜", "A note in the pillow", `<span class="clue">④ = ② + ③</span>`);
         } },
@@ -317,13 +391,13 @@
         } },
       ],
       hint() {
-        if (!has("key") && !flag("wardrobe")) return "Look on the floor. Things can hide UNDER other things. 👀";
+        if (!has("key") && !flag("wardrobe")) return "Look on the floor. Things can hide UNDER other things... and if you find nothing, look AGAIN! 👀";
         if (!flag("wardrobe")) return "Hold the 🗝️ key (click it in your bag), then click something tall with a keyhole.";
         if (!flag("painting")) return "Hold the 🔦 flashlight and click the painting on the wall.";
         if (!flag("bedNote")) return "The flashlight can also help you see somewhere dark... like under something.";
         if (!has("candle") && !flag("window")) return "Something warm is on the little table... take it!";
         if (!flag("window")) return "Hold the 🕯️ candle and click something cold and foggy.";
-        if (!flag("pillow")) return "You have ①, ② and ③... where's ④? Check something soft on the bed.";
+        if (!flag("pillow")) return "You have ①, ② and ③... where's ④? Search something soft on the bed, again and again. Don't believe the Trickster!";
         return "Read the 🗺️ map in your bag and count carefully! ① = stars. ② = stars minus trees. ③ = the clock's hour. ④ = ② plus ③. And don't trust the note on the desk!";
       },
     },
@@ -333,6 +407,7 @@
       intro: { art: "📚✨", title: "The Secret Library", text: "You and Lily run into a huge library with books all the way up to the ceiling! The fireplace crackles, a knight's armor stands guard... The big door has a <b>golden lock</b>. Somewhere in here is a golden key." },
       things: [
         { id: "globe", icon: "🌍", label: "Globe", x: 44, y: 60, size: 50, click() {
+          if (!flag("globe") && !searchAgain("globe", 2, ["You spin the globe... round and round... nothing happens."])) return;
           setFlag("globe");
           const back = [...run().ans.colors].reverse();
           look("🌍📜", "The spinning globe", `You spin the globe... it stops and pops open! Inside is a note written in mirror writing:<br><span class="clue">${back.map((c) => COLORS[c]).join(" ")}</span><br><i>"!sdrawkcab em daeR"</i>`);
@@ -396,7 +471,7 @@
         } },
       ],
       hint() {
-        if (!flag("globe")) return "Something round on the floor can spin... 🌍";
+        if (!flag("globe")) return "Something round on the floor can spin... spin it more than once! 🌍";
         if (!flag("desk")) return "The globe's note says \"Read me backwards!\" So press the colors in the OPPOSITE order: last one first!";
         if (!flag("shield")) return "Read the 📜 note from the desk. Then hold the 🔍 magnifying glass and look at the knight's shield.";
         if (!flag("shelf")) return "Count the RED books 📕 on the bookshelf's top shelf.";
@@ -414,6 +489,7 @@
           look("💌👻", "An old letter", "The paper is cold as ice...<br><i>\"Our song is in the music box, but the ghosts mixed up the notes. Play them on the piano <b>in the right order</b>, and my heart key is yours.<br>The heart door wants the <b>dead roses</b>... but the mirror knows the secret.<br>— the Ghost Prince\"</i> 👻");
         } },
         { id: "musicbox", icon: "🎶", label: "Music box", x: 52, y: 60, size: 44, click() {
+          if (!flag("music") && !searchAgain("music", 2, ["The music box is stuck. Nothing happens... 😕"])) return;
           setFlag("music");
           const show = run().ans.noteShow;
           look("🎶👻", "The music box", `A tiny dancer spins all by itself... The notes are all mixed up! Each one has a little number:<br><span class="clue" style="letter-spacing:1px">${show.map((n) => `${CIRCLED[n.i]}${NOTE_ICONS[n.x]}${n.x}`).join("  ")}</span>`);
@@ -455,7 +531,7 @@
       ],
       hint() {
         if (!flag("letter")) return "Read the old letter on the floor. 💌";
-        if (!flag("music")) return "The letter says the song is in the music box. 🎶";
+        if (!flag("music")) return "The letter says the song is in the music box. 🎶 It's stuck... try again!";
         if (!flag("piano")) return "Play the notes on the piano in the order of their little numbers: ① first, then ②, ③, ④, ⑤!";
         if (!flag("roses")) return "Look at the vase. Count only the DEAD roses 🥀 (not the red roses or the tulips).";
         if (!flag("mirror")) return "The letter says the mirror knows the secret... 🪞";
@@ -468,6 +544,7 @@
       intro: { art: "🧟🧪⚡", title: "The Mad Scientist's Lab", text: "The heart door opens into a dark, secret laboratory. Green potions bubble, wires spark, and a giant robot sits in the corner with its eyes closed... A computer screen is black. The lab door won't open." },
       things: [
         { id: "poster", icon: "📋", label: "Poster", x: 50, y: 22, size: 44, click() {
+          if (!flag("poster") && !searchAgain("poster", 2, ["😈 The Trickster scribbled on it: \"Just a BORING poster! Nothing here!\""])) return;
           setFlag("poster");
           look("📋🧪", "The scientist's poster", `A poster of the scientist's secret code:<br><span class="clue" style="letter-spacing:1px">${run().ans.labKey.map((k) => `${k.icon} = ${k.n}`).join("   ")}</span>`);
         } },
@@ -514,7 +591,7 @@
         } },
       ],
       hint() {
-        if (!flag("toolbox")) return flag("poster") ? "Each picture on the toolbox lid is a number. Use the poster to swap each picture for its number!" : "There's a poster on the wall with the scientist's secret code. 📋";
+        if (!flag("toolbox")) return flag("poster") ? "Each picture on the toolbox lid is a number. Use the poster to swap each picture for its number!" : "There's a poster on the wall with the scientist's secret code. 📋 Don't listen to the Trickster, look again!";
         if (!flag("power")) return "Hold the 🪛 screwdriver and click something that's screwed shut.";
         if (!flag("robot")) return "The robot needs a 🔋 battery! Hold it and click the robot.";
         if (!flag("fuseIn")) return "The computer has no power. Hold the 🔌 fuse and click the computer.";
@@ -542,6 +619,7 @@
           look("🦇🦇🦇", "SCREEEECH!", `The bats fly all around you!!! When they're gone, you see symbols painted on the wall:<br><span class="clue">① ${sy[0]}   ② ${sy[1]}</span>`);
         } },
         { id: "window", icon: "🪟", label: "Window", x: 82, y: 40, size: 52, click() {
+          if (!flag("lightning") && !searchAgain("window", 2, ["Just rain on the window... nothing here. 🌧️"])) return;
           setFlag("lightning"); sound("boom");
           const sy = run().ans.symbols;
           look("🪟⚡", "CRACK!", `Lightning flashes! For one second, you see symbols glowing on the roof outside:<br><span class="clue">③ ${sy[2]}   ④ ${sy[3]}</span>`);
@@ -593,22 +671,316 @@
       ],
       hint() {
         if (!flag("bats")) return "Something is hanging from the ceiling... scare them away! 🦇";
-        if (!flag("lightning")) return "You found symbols ① and ②. Where are ③ and ④? Look outside... ⚡";
+        if (!flag("lightning")) return "You found symbols ① and ②. Where are ③ and ④? Look out the window... and keep looking! ⚡";
         if (!flag("chest")) return "Press the 4 symbols on the chest in order: ① ② (behind the bats), then ③ ④ (from the lightning).";
         if (!flag("gearIn")) return "Hold the ⚙️ gear and click the giant clock.";
         if (!flag("doll")) return "The creepy doll is holding something... 🪆";
         return "Read the clock picture on the doll's note (look at the short hand), then count forward that many hours. After 12 comes 1! And don't trust the scratched note.";
       },
     },
+    // ===== Level 3, Room 1: romantic =====
+    {
+      name: "The Moonlit Rose Garden", mood: "romantic", style: "romantic",
+      intro: { art: "🌹🌙💕", title: "Level 3: The Moonlit Rose Garden", text: "From the roof you see a secret garden, glowing in the moonlight. Long ago, the Ghost Prince and Princess were torn apart... and they've been looking for each other ever since. Help them find each other again! The garden gate has a lock with <b>3 letters</b>." },
+      things: [
+        { id: "moon", icon: "🌙", label: "Moon", x: 80, y: 12, size: 46, click() {
+          if (flag("moon")) return say("The moon shines softly over the garden. 🌙✨");
+          if (!searchAgain("moon", 2, ["Dark clouds are hiding the moon... ☁️"])) return;
+          setFlag("moon"); sound("ding");
+          say("The clouds float away... silver moonlight shines on the whole garden! ✨🌙");
+        } },
+        { id: "red", icon: "🌹", label: "Red roses", x: 16, y: 62, size: 52, click() {
+          if (!flag("red") && !searchAgain("red", 2, ["Just thorny red roses. Ouch! Nothing here."])) return;
+          setFlag("red");
+          look("🌹💌", "A tiny love note", `Tied to a red rose:<br><span class="clue">① ${run().ans.word[0]}</span>`);
+        } },
+        { id: "pink", icon: "🌸", label: "Pink flowers", x: 38, y: 70, size: 48, click() {
+          setFlag("pink");
+          look("🌸💌", "A tiny love note", `Hidden in the pink flowers:<br><span class="clue">② ${run().ans.word[1]}</span>`);
+        } },
+        { id: "white", icon: "💮", label: "White flowers", x: 60, y: 62, size: 48, click() {
+          if (!flag("moon")) return say("It's too dark to see the white flowers... if only the moon would come out. 🌙");
+          setFlag("white");
+          look("💮🌙", "Glowing in the moonlight", `In the moonlight, letters glow on a white petal:<br><span class="clue">③ ${run().ans.word[2]}</span>`);
+        } },
+        { id: "yellow", icon: "🌼", label: "Yellow flowers", x: 82, y: 72, size: 44, click() {
+          setFlag("yellowFake");
+          look("🌼😈", "A note in the yellow flowers", `<i>"The secret word is <b>${run().ans.fakeWord}</b>! Trust me!"</i><br><small>— signed with a little 😈</small>`);
+        } },
+        { id: "fountain", icon: "⛲", label: "Fountain", x: 44, y: 38, size: 54, click() { sound("ding"); say("Two swans 🦢🦢 swim close together in the fountain... their necks make a heart shape. 💕"); } },
+        { id: "bench", icon: "🪑", label: "Bench", x: 24, y: 40, size: 40, click() { say("A heart is carved into the old bench: 💕 \"P + P forever\"."); } },
+        { id: "gate", icon: "🚪", label: "Garden gate (🔤 lock)", x: 93, y: 44, size: 74, click() {
+          look("🚪🔤", "The garden gate", "The gate has a lock with 3 letters: ① ② ③", (box) => {
+            codeLock(box, 3, (v) => {
+              if (v === run().ans.word) { closeLook(); sound("creak"); nextRoom(); }
+              else if (v === run().ans.fakeWord) wrong("😈 Hee hee! The yellow flowers lied!");
+              else wrong("🔒 The gate won't open. Find all three letters!");
+            }, "ABC");
+          });
+        } },
+      ],
+      hint() {
+        if (!flag("red")) return "The letters are hidden in the flowers. Search the red roses... more than once! 🌹";
+        if (!flag("pink")) return "Look in the pink flowers too. 🌸";
+        if (!flag("moon")) return "The white flowers are too dark to see. Can you help the moon come out? 🌙";
+        if (!flag("white")) return "Now the moon is out, look at the white flowers! 💮";
+        return "Put the letters in order: ① ② ③ (and don't trust the yellow flowers 😈)!";
+      },
+    },
+    // ===== Level 3, Room 2: romantic =====
+    {
+      name: "The Love Letter Tower", mood: "romantic", style: "romantic",
+      intro: { art: "🏰💌", title: "The Love Letter Tower", text: "The gate opens to a tall tower covered in roses. Inside, there are love letters everywhere... This is where the Princess waited for the Prince. Her diary is locked." },
+      things: [
+        { id: "calendar", icon: "📅", label: "Calendar", x: 30, y: 26, size: 48, click() {
+          if (!flag("calendar") && !searchAgain("calendar", 2, ["An old calendar. The pages are all stuck together..."])) return;
+          setFlag("calendar");
+          look("📅❤️", "The old calendar", `One day is circled in red, with a little heart:<br><span class="clue">❤️ ${MONTHS[run().ans.month - 1]} ${run().ans.day} ❤️</span><br><i>"The day we met."</i>`);
+        } },
+        { id: "letter", icon: "💌", label: "Love letter", x: 62, y: 72, size: 40, click() {
+          setFlag("letter");
+          look("💌", "A love letter", `<i>"My diary is locked with the day we first met. But the lock only has number buttons... <b>4 numbers</b>: first the month, then the day."</i>`);
+        } },
+        { id: "diary", icon: "📔", label: "Diary (🔢 lock)", x: 46, y: 62, size: 46, click() {
+          if (flag("diary")) return say("The diary is open. It's full of hearts and poems. 💕");
+          look("📔🔒", "The locked diary", "A tiny lock with 4 numbers.", (box) => {
+            codeLock(box, 4, (v) => {
+              const a = run().ans;
+              if (v === pad2(a.month) + pad2(a.day)) {
+                setFlag("diary"); give("ring"); closeLook(); sound("ding");
+                look("📔💍", "The diary opens!", "Inside the diary is a <b>💍 ring</b> and a note: <i>\"My Prince gave me this ring. Please bring it to the Starlight Chapel...\"</i><br>Then you hear a click... a secret door opens in the wall! ✨");
+              } else if (v === pad2(a.day) + pad2(a.month)) wrong("🔒 So close! The letter said: month FIRST, then the day.");
+              else wrong("🔒 Click... the lock won't open.");
+            }, "0000");
+          });
+        } },
+        { id: "telescope", icon: "🔭", label: "Telescope", x: 80, y: 24, size: 44, click() { say("You look at the night sky... the stars make the shape of a heart! ✨💕"); } },
+        { id: "doves", icon: "🕊️", label: "Doves", x: 16, y: 54, size: 42, click() { sound("ding"); say("Two white doves coo softly to each other. 🕊️💕 How sweet!"); } },
+        { id: "door", icon: "🚪", label: "Wall", x: 92, y: 46, size: 74, click(el) {
+          if (!flag("diary")) { shakeObj(el); return say("Just a wall covered in roses... there's no door here. Or is there?"); }
+          sound("creak"); nextRoom();
+        } },
+      ],
+      hint() {
+        if (!flag("letter")) return "Read the love letter on the floor. 💌";
+        if (!flag("calendar")) return "Look at the calendar on the wall... the pages are stuck, so try more than once! 📅";
+        return "Turn the month into a number (January is 01, February is 02, and so on), then add the day with 2 numbers. Like March 5 → 0305.";
+      },
+    },
+    // ===== Level 3, Room 3: romantic =====
+    {
+      name: "The Starlight Chapel", mood: "romantic", style: "romantic",
+      intro: { art: "⛪✨👻💕", title: "The Starlight Chapel", text: "The secret door leads to a little chapel full of stars. In the window you can see the Ghost Prince, waiting... and waiting. The candles are dark. Light them, and bring the ring to the altar!" },
+      things: [
+        { id: "window", icon: "🪟", label: "Glass window", x: 50, y: 20, size: 56, click() {
+          setFlag("glass");
+          look("🪟🌈", "The colorful window", `Four colors shine through the glass:<br><span class="clue">${run().ans.candleShow.map((c) => RAINBOW_ICONS[c]).join(" ")}</span>`);
+        } },
+        { id: "organ", icon: "🎹", label: "Organ", x: 16, y: 52, size: 64, click() {
+          if (!flag("organ") && !searchAgain("organ", 2, ["You press a key... a dusty old sound. Nothing here."])) return;
+          setFlag("organ");
+          look("🎹📜", "A note on the organ", `<i>"Light my candles like a rainbow. 🌈"</i>`);
+        } },
+        { id: "candles", icon: "🕯️", label: "Candles", x: 32, y: 70, size: 50, click() {
+          if (flag("lit")) return say("The candles glow warm and bright. 🕯️✨");
+          look("🕯️", "The candles", "Light 4 candles in the right order!", (box) => {
+            buttonLock(box, RAINBOW.map((c) => ({ id: c, icon: RAINBOW_ICONS[c] })), 4, (entered) => {
+              if (entered.join() === run().ans.candles.join()) {
+                setFlag("lit"); closeLook(); sound("ding");
+                say("One... two... three... four! The candles glow in rainbow colors. The chapel fills with light! ✨");
+                return true;
+              }
+              if (entered.join() === run().ans.candleShow.join()) wrong("🕯️ The candles flicker out... Hmm, is that RAINBOW order?");
+              else wrong("🕯️ The candles flicker out. Try again!");
+              return false;
+            });
+          });
+        } },
+        { id: "flowers", icon: "💐", label: "Flowers", x: 84, y: 70, size: 44, click() { say("A beautiful bouquet. It smells like roses and summer. 💐"); } },
+        { id: "ghost", icon: "🤴", label: "Ghost Prince", x: 84, y: 40, size: 50, click() { sound("whisper"); say("The Ghost Prince looks so sad... \"Where is my Princess?\" he sighs. 💔"); } },
+        { id: "altar", icon: "💒", label: "Altar", x: 60, y: 58, size: 64, click(el) {
+          if (!flag("lit")) { shakeObj(el); return say("The altar is dark. Maybe the candles need to be lit first..."); }
+          if (held !== "ring") { shakeObj(el); return say("The altar glows... it's waiting for something special. 💍?"); }
+          takeAway("ring"); sound("ding");
+          nextRoom();
+        } },
+      ],
+      hint() {
+        if (!flag("glass")) return "Look at the colorful glass window. 🌈";
+        if (!flag("organ")) return "There's a note hidden on the organ. Press it more than once! 🎹";
+        if (!flag("lit")) return "Light the window's 4 colors in RAINBOW order: red, orange, yellow, green, blue, purple. Skip the colors that aren't in the window!";
+        return "Hold the 💍 ring and put it on the altar!";
+      },
+    },
+    // ===== Level 4, Room 1: magic =====
+    {
+      name: "The Hall of Mirrors", mood: "magic", style: "magic",
+      intro: { art: "✨🪞🔮", title: "Level 4: The Mansion's Secret", text: "The ghosts are together again! To say thank you, they show you the mansion's biggest secret: a magic hall full of mirrors. Somewhere behind it is the mansion's hidden treasure... One of the mirrors is a magic door." },
+      things: [
+        { id: "scroll", icon: "📜", label: "Scroll", x: 18, y: 72, size: 44, click() {
+          if (!flag("scroll") && !searchAgain("scroll", 2, ["😈 A voice giggles: \"That scroll is EMPTY! Nothing to read!\""])) return;
+          setFlag("scroll");
+          look("📜✨", "The magic scroll", `<i>"Start at the mirror with the star. Then walk:"</i><br><span class="clue">⭐ ${run().ans.moves.join("  ")}</span><br><i>"The mirror where you stop is the magic one."</i>`);
+        } },
+        { id: "mirrors", icon: "🪞", label: "Mirror wall", x: 52, y: 46, size: 86, click() {
+          if (has("orb") || flag("orb")) return say("The mirrors shimmer quietly. ✨");
+          look("🪞🪞🪞", "The mirror wall", "Nine mirrors... which one is magic?", (box) => {
+            const a = run().ans;
+            const grid = document.createElement("div");
+            grid.className = "puzzle";
+            grid.style.display = "grid";
+            grid.style.gridTemplateColumns = "repeat(3, 64px)";
+            grid.style.justifyContent = "center";
+            for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = r === a.start[0] && c === a.start[1] ? "⭐" : "🪞";
+              b.addEventListener("click", () => {
+                if (r === a.target[0] && c === a.target[1]) {
+                  setFlag("orb"); give("orb"); closeLook(); sound("boom");
+                  look("🪞🔮", "WHOOSH!", "The mirror swirls like water... and a <b>🔮 magic orb</b> floats out into your hands!");
+                } else wrong(pick(["BONK! You walk right into a mirror. 😵", "You see your own silly face. 😜 Not this one!", "The mirror shows... a cat? 🐈 Nope!"]));
+              });
+              grid.appendChild(b);
+            }
+            box.appendChild(grid);
+          });
+        } },
+        { id: "cracked", icon: "💔", label: "Cracked mirror", x: 82, y: 66, size: 38, click() { say("😈 Words are scratched on the cracked mirror: \"Just walk left forever!\" ...Hmm, sounds like the Trickster."); } },
+        { id: "chandelier", icon: "✨", label: "Sparkles", x: 30, y: 18, size: 40, click() { sound("ding"); say("Tiny sparkles float in the air like fireflies. ✨"); } },
+        { id: "door", icon: "🚪", label: "Door (🔮)", x: 92, y: 44, size: 72, click(el) {
+          if (held !== "orb") { shakeObj(el); return say("A round hole in the door glows softly... something round and magic would fit."); }
+          takeAway("orb"); sound("creak"); nextRoom();
+        } },
+      ],
+      hint() {
+        if (!flag("scroll")) return "Read the scroll on the floor. The Trickster says it's empty... look again! 📜";
+        if (!flag("orb")) return "On the mirror wall, start at the ⭐ mirror and move one mirror for each arrow. → is right, ← is left, ↑ is up, ↓ is down.";
+        return "Hold the 🔮 magic orb and click the door!";
+      },
+    },
+    // ===== Level 4, Room 2: magic =====
+    {
+      name: "The Wizard's Study", mood: "magic", style: "magic",
+      intro: { art: "🧙📖⚖️", title: "The Wizard's Study", text: "Behind the mirror is a wizard's study, full of floating books and bubbling cauldrons. A magic scale sits on the desk. The door has a crystal-shaped hole." },
+      things: [
+        { id: "book", icon: "📖", label: "Spell book", x: 24, y: 42, size: 48, click() {
+          if (!flag("book") && !searchAgain("book", 2, ["The spell book flaps its pages and snaps shut! Try again..."])) return;
+          setFlag("book");
+          const a = run().ans;
+          look("📖✨", "The spell book", `How heavy each fruit is (in magic stones):<br><span class="clue" style="letter-spacing:1px">${FRUITS.map((f, i) => `${f}=${a.weights[i]}`).join("  ")}</span>`);
+        } },
+        { id: "scale", icon: "⚖️", label: "Magic scale", x: 52, y: 60, size: 64, click() {
+          if (flag("scale")) return say("The scale is balanced. ⚖️✨");
+          const a = run().ans;
+          look("⚖️", "The magic scale", `A sign says: <span class="clue">⚖️ = ${a.weight}</span><br>Put exactly <b>2 fruits</b> on the scale!`, (box) => {
+            let chosen = [];
+            const pad = document.createElement("div");
+            pad.className = "puzzle";
+            const show = document.createElement("div");
+            show.className = "entered";
+            const draw = () => { show.textContent = chosen.map((i) => FRUITS[i]).join(" + ") || "…"; };
+            FRUITS.forEach((f, i) => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.textContent = f;
+              b.addEventListener("click", () => {
+                chosen = chosen.includes(i) ? chosen.filter((x) => x !== i) : [...chosen, i].slice(-2);
+                draw();
+              });
+              pad.appendChild(b);
+            });
+            const weigh = document.createElement("button");
+            weigh.type = "button"; weigh.className = "big-btn"; weigh.textContent = "Weigh it ⚖️";
+            weigh.addEventListener("click", () => {
+              if (chosen.length !== 2) return wrong("Put exactly 2 fruits on the scale!");
+              if (chosen.slice().sort().join() === a.pair.join()) {
+                setFlag("scale"); give("crystal"); closeLook(); sound("ding");
+                look("⚖️💎", "Perfectly balanced!", "The scale glows and goes DING! A <b>💎 crystal</b> appears on the plate!");
+              } else { wrong("The scale wobbles... not the right weight! ⚖️"); chosen = []; draw(); }
+            });
+            draw();
+            box.appendChild(show); box.appendChild(pad); box.appendChild(weigh);
+          });
+        } },
+        { id: "ball", icon: "🔮", label: "Crystal ball", x: 76, y: 62, size: 44, click() { say(`😈 The crystal ball shows a face... "Put 3 fruits on the scale! Hee hee!" ...It's the Trickster!`); } },
+        { id: "hat", icon: "🎩", label: "Wizard hat", x: 34, y: 72, size: 40, click() { sound("ding"); say("You peek inside the wizard hat... a rabbit pops out! 🐇 Then it hops back in."); } },
+        { id: "cauldron", icon: "🫕", label: "Cauldron", x: 66, y: 30, size: 40, click() { say("Bubble bubble... the cauldron smells like cotton candy. ✨"); } },
+        { id: "door", icon: "🚪", label: "Door (💎)", x: 92, y: 44, size: 72, click(el) {
+          if (held !== "crystal") { shakeObj(el); return say("A crystal-shaped hole glows in the door."); }
+          takeAway("crystal"); sound("creak"); nextRoom();
+        } },
+      ],
+      hint() {
+        if (!flag("book")) return "The spell book knows how heavy the fruits are. It snaps shut... try again! 📖";
+        if (!flag("scale")) return "Find the 2 fruits whose numbers add up to the number on the scale's sign. Try adding different pairs!";
+        return "Hold the 💎 crystal and click the door!";
+      },
+    },
+    // ===== Level 4, Room 3: magic finale =====
+    {
+      name: "The Treasure Vault", mood: "magic", style: "magic",
+      intro: { art: "🔐💎👑", title: "The Treasure Vault", text: "You found it! The mansion's secret treasure vault! The giant vault door asks 3 riddles. Answer them all to open it!" },
+      things: [
+        { id: "vault", icon: "🔐", label: "Vault door", x: 50, y: 48, size: 96, click() {
+          const a = run().ans;
+          let step = 0;
+          look("🔐", "The vault door", "Answer all 3 riddles!", (box) => {
+            const q = document.createElement("div");
+            q.className = "clue";
+            q.style.letterSpacing = "0";
+            q.style.fontSize = "1.1rem";
+            const pad = document.createElement("div");
+            pad.className = "puzzle";
+            const draw = () => {
+              const rd = RIDDLES[a.riddles[step]];
+              q.textContent = `Riddle ${step + 1}: "${rd.q}"`;
+              pad.innerHTML = "";
+              const options = shuffle([rd.a, ...shuffle(RIDDLES.filter((x) => x.a !== rd.a).map((x) => x.a)).slice(0, 5)]);
+              for (const o of options) {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.textContent = o;
+                b.addEventListener("click", () => {
+                  if (o === rd.a) {
+                    step++;
+                    sound("ding");
+                    if (step >= 3) { closeLook(); sound("boom"); nextRoom(); return; }
+                    lookNote(`✅ Correct! ${3 - step} more riddle${3 - step === 1 ? "" : "s"}...`);
+                    draw();
+                  } else { step = 0; wrong("❌ BZZZT! Wrong answer. The vault starts over from riddle 1!"); draw(); }
+                });
+                pad.appendChild(b);
+              }
+            };
+            draw();
+            box.appendChild(q); box.appendChild(pad);
+          });
+        } },
+        { id: "note", icon: "📝", label: "Note", x: 20, y: 74, size: 36, click() { say("😈 A note: \"The answer to every riddle is the egg! 🥚\" ...Signed by the Trickster. Hmm!"); } },
+        { id: "statue", icon: "🗿", label: "Statue", x: 16, y: 44, size: 54, click() { say("A stone statue of a wise old owl... it seems to wink at you. 🦉"); } },
+        { id: "coins", icon: "💰", label: "Coins", x: 84, y: 70, size: 44, click() { sound("ding"); say("Gold coins are spilling out from under the vault door! The treasure must be inside! ✨"); } },
+      ],
+      hint() {
+        return "Think about each riddle. What has hands but can't clap? Look at the pictures and pick the one that fits! (The Trickster's note is wrong.)";
+      },
+    },
   ];
-  const LEVELS = { 1: [0, 1], 2: [2, 3, 4] };
+  const LEVELS = { 1: [0, 1], 2: [2, 3, 4], 3: [5, 6, 7], 4: [8, 9, 10] };
+  const MAX_LEVEL = 4;
+  const LEVEL_INFO = {
+    1: { icon: "🧭📚", name: "Level 1 ⚡ exciting", rooms: "2 rooms: the Explorer's Bedroom and the Secret Library" },
+    2: { icon: "👻🧟🦇", name: "Level 2 👻 creepy", rooms: "3 rooms: the Haunted Ballroom, the Mad Scientist's Lab and the Clock Tower Attic" },
+    3: { icon: "🌹💌⛪", name: "Level 3 💕 romantic", rooms: "3 rooms: the Moonlit Rose Garden, the Love Letter Tower and the Starlight Chapel" },
+    4: { icon: "🪞🧙💎", name: "Level 4 ✨ magic", rooms: "3 rooms: the Hall of Mirrors, the Wizard's Study and the Treasure Vault" },
+  };
   const roomNow = () => ROOMS[LEVELS[run().level][run().room]];
 
   // ---------- Drawing the room ----------
   function render() {
     const r = roomNow();
     $("levelLabel").textContent = `Level ${run().level} · Room ${run().room + 1} of ${LEVELS[run().level].length}`;
-    $("roomTitle").innerHTML = `${r.name} <small>${{ creepy: "👻 creepy", exciting: "⚡ exciting" }[r.mood]}</small>`;
+    $("roomTitle").innerHTML = `${r.name} <small>${{ creepy: "👻 creepy", exciting: "⚡ exciting", romantic: "💕 romantic", magic: "✨ magic" }[r.mood]}</small>`;
     const sc = $("scene");
     sc.className = "scene " + r.style;
     sc.innerHTML = '<div class="floor"></div>';
@@ -642,7 +1014,23 @@
   let scareIn = 25;
   function scare() {
     const sc = $("scene");
-    const creepy = roomNow().mood === "creepy";
+    const mood = roomNow().mood;
+    const creepy = mood === "creepy";
+    // Romantic and magic rooms have sweet surprises instead
+    if (mood === "romantic" || mood === "magic") {
+      const sweet = mood === "romantic"
+        ? [["🌸", "Pink petals float softly through the air... 🌸"], ["🦋", "A butterfly flutters by and lands on your nose! 🦋"], ["💕", "You hear soft music, like someone dancing far away... 🎵"]]
+        : [["✨", "Sparkles swirl around you like tiny stars! ✨"], ["📖", "A book flies across the room all by itself! 📖"], ["🦉", "A wise old owl hoots: \"Whooo is the smartest?\" 🦉"]];
+      const [icon, text] = pick(sweet);
+      const d = document.createElement("div");
+      d.className = "fly-ghost";
+      d.textContent = icon;
+      sc.appendChild(d);
+      setTimeout(() => d.remove(), 4700);
+      sound("ding");
+      say(text);
+      return;
+    }
     const add = (html, cls, ms) => {
       const d = document.createElement("div");
       d.className = cls;
@@ -700,7 +1088,7 @@
     held = null;
     lastHint = "";
     run().room++;
-    run().inv = [];
+    run().inv = run().inv.filter((id) => id === "ring"); // the ring comes with you to the chapel
     if (run().room >= LEVELS[run().level].length) { finishLevel(); return; }
     save();
     render();
@@ -721,18 +1109,24 @@
     renderMoney();
     const coinsText = `<br><br>💰 You earned <b>${LEVEL_COINS} coins</b>! You have ${s.coins} now. (A hint costs ${HINT_COST}.)`;
     save();
-    if (level === 1) {
-      if (secs < UNLOCK_SECS) {
-        s.unlocked = 2; save();
-        story("🎉🔓", "You escaped Level 1!", `You and Lily escaped in <b>${timeText(secs)}</b>! That's under 1 hour, so <b>Level 2 is unlocked!</b> 👻🧟🦇<br><br>But wait... the next door leads deeper into the mansion... where things get CREEPY...${coinsText}`,
-          "Play Level 2 ▶", () => startLevel(2), "Back to levels", showMenu);
-      } else {
-        story("😅⏱️", "You escaped... but slowly!", `You escaped in <b>${timeText(secs)}</b>. To unlock Level 2 you need to escape in <b>under 1 hour</b>.<br><br>Try again! The puzzles are the same, but <b>the answers will be different</b> this time.${coinsText}`,
-          "Try again 🔁", () => startLevel(1), "Back to levels", showMenu);
-      }
+    // What happens at the end of each level
+    const ENDINGS = {
+      1: { art: "🎉🔓", title: "You escaped Level 1!", text: "The library door swings open... but it leads deeper into the mansion... where things get CREEPY... 👻🧟🦇" },
+      2: { art: "🌙🏰", title: "You escaped Level 2!", text: "The clock goes BONG... BONG... BONG... and the clock face swings open: a ladder to the roof! From up there you see a secret garden glowing in the moonlight... 🌹💕" },
+      3: { art: "👸💕🤴", title: "You escaped Level 3!", text: "You put the ring on the altar... and the Ghost Princess appears! She and the Prince float toward each other and dance together under the stars. 💕 Together again after 100 years! \"Thank you,\" they whisper. \"Let us show you the mansion's secret...\" ✨" },
+      4: { art: "👑💎🏆", title: "YOU FOUND THE TREASURE!", text: "The vault door swings open... gold, jewels and a shining crown! 👑💎 The happy ghosts float by and say: \"It's yours! You were the bravest, smartest explorers ever!\" You and Lily walk out into the sunshine, rich and FREE! 🌅🎉<br><br><b>You beat the whole game!</b>" },
+    };
+    const end = ENDINGS[level];
+    const timeLine = `<br><br>Your time: <b>${timeText(secs)}</b>.`;
+    if (level === MAX_LEVEL) {
+      story(end.art, end.title, `${end.text}${timeLine}${coinsText}`, "Play again (new answers) 🔁", () => startLevel(level), "Back to levels", showMenu);
+    } else if (secs < UNLOCK_SECS) {
+      s.unlocked = Math.max(s.unlocked, level + 1); save();
+      story(end.art, end.title, `${end.text}${timeLine} That's under 1 hour, so <b>Level ${level + 1} is unlocked!</b>${coinsText}`,
+        `Play Level ${level + 1} ▶`, () => startLevel(level + 1), "Back to levels", showMenu);
     } else {
-      story("🌅🏆🎉", "YOU ESCAPED THE MANSION!", `The clock goes BONG... BONG... BONG... and the clock face swings open: a ladder to the roof! You and Lily climb out just as the sun comes up. You're FREE! 🌅<br><br>Level 2 time: <b>${timeText(secs)}</b>${coinsText}`,
-        "Play again (new answers) 🔁", () => startLevel(2), "Back to levels", showMenu);
+      story("😅⏱️", "You escaped... but slowly!", `You escaped in <b>${timeText(secs)}</b>. To unlock Level ${level + 1} you need to escape in <b>under 1 hour</b>.<br><br>Try again! The puzzles are the same, but <b>the answers will be different</b> this time.${coinsText}`,
+        "Try again 🔁", () => startLevel(level), "Back to levels", showMenu);
     }
   }
 
@@ -800,9 +1194,12 @@
       box.appendChild(d);
     };
     if (s.run) add("▶️", "Continue", `Level ${s.run.level}, room ${s.run.room + 1}`, "Continue", true, () => { $("startScreen").hidden = true; held = null; render(); say("Welcome back! Find the clues. 🔍"); });
-    add("🧭📚", "Level 1 ⚡ exciting", `2 rooms: the Explorer's Bedroom and the Secret Library${s.best[1] ? `<br>Best: ${timeText(s.best[1])}` : ""}`, s.run && s.run.level === 1 ? "Start over" : "Play", true, () => startLevel(1));
-    add("👻🧟🦇", "Level 2 👻 creepy", s.unlocked >= 2 ? `3 rooms: the Haunted Ballroom, the Mad Scientist's Lab and the Clock Tower Attic${s.best[2] ? `<br>Best: ${timeText(s.best[2])}` : ""}` : "🔒 Escape Level 1 in under 1 hour to unlock it!",
-      s.run && s.run.level === 2 ? "Start over" : "Play", s.unlocked >= 2, () => startLevel(2));
+    for (let lv = 1; lv <= MAX_LEVEL; lv++) {
+      const info = LEVEL_INFO[lv];
+      const open = s.unlocked >= lv;
+      const text = open ? `${info.rooms}${s.best[lv] ? `<br>Best: ${timeText(s.best[lv])}` : ""}` : `🔒 Escape Level ${lv - 1} in under 1 hour to unlock it!`;
+      add(info.icon, info.name, text, s.run && s.run.level === lv ? "Start over" : "Play", open, () => startLevel(lv));
+    }
     $("startScreen").hidden = false;
   }
   $("menuBtn").addEventListener("click", () => { if ($("lookScreen").hidden && $("storyScreen").hidden) showMenu(); });

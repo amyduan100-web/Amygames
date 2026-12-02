@@ -195,15 +195,19 @@ An escape room story. You and your friend Lily were exploring an old mansion whe
 
 - **Click things** to look at them. Click an item in your 🎒 bag to hold it, then click something in the room to use it.
 - **📝 Notes**: a piece of paper to write your clues on, so you don't forget them.
+- **🔍 Search again!** Some things hide their clues. The first time you look you might find nothing, or the 😈 Trickster says "there's nothing here!" Look again (sometimes 2 or 3 times) and you'll find it. The game tells you this at the start, so nobody thinks it's a bug.
 - **💡 Hint** tells you what to try next. You get **3 free hints**. After that, a hint costs **💰20**. You earn **💰10** every time you finish a level.
 - **Level 1 ⚡ exciting** (2 rooms): 🧭 the Explorer's Bedroom and 📚 the Secret Library.
 - **Level 2 👻 creepy** (3 rooms): 👻 the Haunted Ballroom, 🧟 the Mad Scientist's Lab and 🦇 the Clock Tower Attic.
-- **No countdown**, but escape Level 1 in **under 1 hour** to unlock Level 2. If you take longer, play again.
+- **Level 3 💕 romantic** (3 rooms): 🌹 the Moonlit Rose Garden, 💌 the Love Letter Tower and ⛪ the Starlight Chapel. Help the Ghost Prince find his Princess!
+- **Level 4 ✨ magic** (3 rooms): 🪞 the Hall of Mirrors, 🧙 the Wizard's Study and 💎 the Treasure Vault (answer 3 riddles to find the treasure).
+- **No countdown**, but escape a level in **under 1 hour** to unlock the next one. If you take longer, play again.
 - Every round has the **same puzzles but different answers**, so you can't just remember them!
 - The puzzles make you **think**:
   - counting and a little math
   - reading clock faces
   - reading things backwards
+  - month names to numbers, rainbow order, following arrows, weighing, riddles
   - secret codes where pictures mean numbers
   - Roman numerals
   - putting numbered clues (① ② ③ ④) together
@@ -211,6 +215,8 @@ An escape room story. You and your friend Lily were exploring an old mansion whe
 - **Surprises** happen while you play:
   - Level 1: the floor rumbles, bats swoop by.
   - Level 2: lights flicker, ghosts float past, "GET OUT..." appears, doors bang.
+  - Level 3: petals float by, butterflies, soft music.
+  - Level 4: sparkles, flying books, a wise owl.
   - There are spooky sounds too (🔊 turns them on and off).
 
 ## Emojis
