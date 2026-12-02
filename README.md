@@ -190,6 +190,29 @@ You live all by yourself in a big, wild forest. It's 3 screens wide and 3 screen
 
   Monsters show up a lot: up to 5 in the daytime, and up to 9 at night! Stay near your campfire or inside your tent or cabin.
 
+### Escape! 🔐🏚️
+An escape room story. You and your friend Lily were exploring an old mansion when CRASH! The door slammed shut. Escape room by room!
+
+- **Click things** to look at them. Click an item in your 🎒 bag to hold it, then click something in the room to use it.
+- **📝 Notes**: a piece of paper to write your clues on, so you don't forget them.
+- **💡 Hint** tells you what to try next. You get **3 free hints**. After that, a hint costs **💰20**. You earn **💰10** every time you finish a level.
+- **Level 1 ⚡ exciting** (2 rooms): 🧭 the Explorer's Bedroom and 📚 the Secret Library.
+- **Level 2 👻 creepy** (3 rooms): 👻 the Haunted Ballroom, 🧟 the Mad Scientist's Lab and 🦇 the Clock Tower Attic.
+- **No countdown**, but escape Level 1 in **under 1 hour** to unlock Level 2. If you take longer, play again.
+- Every round has the **same puzzles but different answers**, so you can't just remember them!
+- The puzzles make you **think**:
+  - counting and a little math
+  - reading clock faces
+  - reading things backwards
+  - secret codes where pictures mean numbers
+  - Roman numerals
+  - putting numbered clues (① ② ③ ④) together
+  - and watch out for the 😈 **Trickster's fake clues**!
+- **Surprises** happen while you play:
+  - Level 1: the floor rumbles, bats swoop by.
+  - Level 2: lights flicker, ghosts float past, "GET OUT..." appears, doors bang.
+  - There are spooky sounds too (🔊 turns them on and off).
+
 ## Emojis
 All the games show the same emoji pictures on every computer, iPad and phone. They come from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). The good witch has her own picture (`assets/witch.svg`), based on Twemoji, with long brown hair and a blue headband. The code that does this is in `js/emoji.js`.
 
