@@ -201,7 +201,7 @@ An escape room story. You and your friend Lily were exploring an old mansion whe
 - **Level 2 👻 creepy** (3 rooms): 👻 the Haunted Ballroom, 🧟 the Mad Scientist's Lab and 🦇 the Clock Tower Attic.
 - **Level 3 💕 romantic** (3 rooms): 🌹 the Moonlit Rose Garden, 💌 the Love Letter Tower and ⛪ the Starlight Chapel. Help the Ghost Prince find his Princess!
 - **Level 4 ✨ magic** (3 rooms): 🪞 the Hall of Mirrors, 🧙 the Wizard's Study and 💎 the Treasure Vault (answer 3 riddles to find the treasure).
-- **No countdown**, but escape a level in **under 1 hour** to unlock the next one. If you take longer, play again.
+- **No countdown**, but escape a level fast to unlock the next one: **under 1 hour** for Level 1 (2 rooms), **under 1 and a half hours** for Levels 2, 3 and 4 (3 rooms each). If you take longer, play again.
 - Every round has the **same puzzles but different answers**, so you can't just remember them!
 - The puzzles make you **think**:
   - counting and a little math

@@ -1,5 +1,5 @@
 // Escape! An escape room story in an old mansion.
-// Level 1 (exciting) has 2 rooms, Level 2 (creepy) has 3 rooms. Escape Level 1 in under 1 hour to unlock Level 2.
+// Level 1 (exciting) has 2 rooms, Level 2 (creepy) has 3 rooms. Escape a level fast (1 hour for 2 rooms, 1.5 hours for 3 rooms) to unlock the next one.
 // The puzzles make you THINK: counting, a little math, reading clocks, reading backwards, secret codes,
 // Roman numerals, putting clues in order... and watch out for the Trickster's fake clues!
 // Every round the puzzles are the same, but the answers are different.
@@ -7,7 +7,10 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const SAVE_KEY = "amygames.escape.save";
-  const UNLOCK_SECS = 60 * 60; // escape Level 1 in under 1 hour to unlock Level 2
+  // How fast you must escape a level to unlock the next one. Levels with 3 rooms get more time!
+  const unlockSecs = (level) => (LEVEL_ROOMS[level] >= 3 ? 90 : 60) * 60;
+  const unlockText = (level) => (unlockSecs(level) === 3600 ? "1 hour" : "1 and a half hours");
+  const LEVEL_ROOMS = { 1: 2, 2: 3, 3: 3, 4: 3 };
   const FREE_HINTS = 3;        // everyone starts with 3 free hints
   const HINT_COST = 20;        // after that, a hint costs 20 coins
   const LEVEL_COINS = 10;      // you get 10 coins every time you finish a level
@@ -1156,12 +1159,12 @@
     const timeLine = `<br><br>Your time: <b>${timeText(secs)}</b>.`;
     if (level === MAX_LEVEL) {
       story(end.art, end.title, `${end.text}${timeLine}${coinsText}`, "Play again (new answers) 🔁", () => startLevel(level), "Back to levels", showMenu);
-    } else if (secs < UNLOCK_SECS) {
+    } else if (secs < unlockSecs(level)) {
       s.unlocked = Math.max(s.unlocked, level + 1); save();
-      story(end.art, end.title, `${end.text}${timeLine} That's under 1 hour, so <b>Level ${level + 1} is unlocked!</b>${coinsText}`,
+      story(end.art, end.title, `${end.text}${timeLine} That's under ${unlockText(level)}, so <b>Level ${level + 1} is unlocked!</b>${coinsText}`,
         `Play Level ${level + 1} ▶`, () => startLevel(level + 1), "Back to levels", showMenu);
     } else {
-      story("😅⏱️", "You escaped... but slowly!", `You escaped in <b>${timeText(secs)}</b>. To unlock Level ${level + 1} you need to escape in <b>under 1 hour</b>.<br><br>Try again! The puzzles are the same, but <b>the answers will be different</b> this time.${coinsText}`,
+      story("😅⏱️", "You escaped... but slowly!", `You escaped in <b>${timeText(secs)}</b>. To unlock Level ${level + 1} you need to escape in <b>under ${unlockText(level)}</b>.<br><br>Try again! The puzzles are the same, but <b>the answers will be different</b> this time.${coinsText}`,
         "Try again 🔁", () => startLevel(level), "Back to levels", showMenu);
     }
   }
@@ -1261,7 +1264,7 @@
     for (let lv = 1; lv <= MAX_LEVEL; lv++) {
       const info = LEVEL_INFO[lv];
       const open = s.unlocked >= lv;
-      const text = open ? `${info.rooms}${s.best[lv] ? `<br>Best: ${timeText(s.best[lv])}` : ""}` : `🔒 Escape Level ${lv - 1} in under 1 hour to unlock it!`;
+      const text = open ? `${info.rooms}${s.best[lv] ? `<br>Best: ${timeText(s.best[lv])}` : ""}` : `🔒 Escape Level ${lv - 1} in under ${unlockText(lv - 1)} to unlock it!`;
       add(info.icon, info.name, text, s.run && s.run.level === lv ? "Start over" : "Play", open, () => startLevel(lv));
     }
     $("startScreen").hidden = false;
