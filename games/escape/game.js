@@ -17,6 +17,20 @@
   const CIRCLED = ["①", "②", "③", "④", "⑤"];
   const CLOCKS = ["🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗", "🕘", "🕙", "🕚", "🕛"]; // 1 o'clock ... 12 o'clock
   const ROMAN = ["I", "II", "III"];
+  // A big, clear clock face with all 12 numbers. The short hand points at the hour.
+  function clockSVG(h, size = 130) {
+    let nums = "";
+    for (let n = 1; n <= 12; n++) {
+      const a = (n / 12) * 2 * Math.PI;
+      nums += `<text x="${(50 + 36 * Math.sin(a)).toFixed(1)}" y="${(50 - 36 * Math.cos(a) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#3a2a1a">${n}</text>`;
+    }
+    const ang = (h % 12) * 30;
+    return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="vertical-align:middle" role="img" aria-label="clock">` +
+      `<circle cx="50" cy="50" r="47" fill="#fff8e6" stroke="#7a4f2a" stroke-width="5"/>${nums}` +
+      `<line x1="50" y1="50" x2="50" y2="14" stroke="#6b7a8a" stroke-width="2.5" stroke-linecap="round"/>` +
+      `<line x1="50" y1="50" x2="50" y2="27" stroke="#c0392b" stroke-width="6" stroke-linecap="round" transform="rotate(${ang} 50 50)"/>` +
+      `<circle cx="50" cy="50" r="4" fill="#3a2a1a"/></svg>`;
+  }
 
   // ---------- Items you can carry ----------
   // (items with "read" are notes or maps: click them in your bag to read them)
@@ -262,7 +276,7 @@
 
   // A pop-up to look at something closely (and puzzles)
   function look(art, title, text, body) {
-    $("lookArt").textContent = art;
+    if (art.startsWith("<svg")) $("lookArt").innerHTML = art; else $("lookArt").textContent = art;
     $("lookTitle").textContent = title;
     $("lookText").innerHTML = text;
     $("lookBody").innerHTML = "";
@@ -357,7 +371,7 @@
         } },
         { id: "clock", icon: CLOCKS[0], label: "Ship's clock", x: 60, y: 24, size: 46, click() {
           setFlag("clock");
-          look(CLOCKS[run().ans.code[2] - 1], "The ship's clock", "The old ship's clock stopped. Look at the short hand! What time is it?");
+          look(clockSVG(run().ans.code[2], 170), "The ship's clock", "The old ship's clock stopped. Look at the short red hand! What time is it?");
         } },
         { id: "bed", icon: "🛏️", label: "Bed", x: 38, y: 68, size: 72, click() {
           if (held === "flashlight" || flag("bedNote")) {
@@ -607,7 +621,7 @@
         { id: "doll", icon: "🪆", label: "Old doll", x: 22, y: 64, size: 46, click() {
           setFlag("doll"); sound("whisper");
           const a = run().ans;
-          look("🪆😨", "The old doll", `The doll's head slowly turns... toward YOU! 😱 In its tiny hand is a note:<br><span class="clue">"The bats sleep ${a.add} hours after ${CLOCKS[a.start - 1]}"</span>`);
+          look("🪆😨", "The old doll", `The doll's head slowly turns... toward YOU! 😱 In its tiny hand is a note:<br><span class="clue">"The bats sleep ${a.add} hours after this time:"</span><br>${clockSVG(a.start, 120)}`);
         } },
         { id: "scratch", icon: "📝", label: "Scratched note", x: 36, y: 82, size: 32, click() {
           setFlag("scratch");
@@ -649,7 +663,7 @@
           look("🕰️", "The giant clock", "Turn the clock to the right hour!", (box) => {
             const show = document.createElement("div");
             show.className = "entered";
-            const draw = () => { show.textContent = `${CLOCKS[h - 1]} ${h} o'clock`; };
+            const draw = () => { show.innerHTML = `${clockSVG(h, 90)} ${h} o'clock`; };
             const pad = document.createElement("div");
             pad.className = "puzzle";
             const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "◀";
@@ -1074,7 +1088,7 @@
   function startLevel(level) {
     s.run = { level, room: 0, ans: newAnswers(level), inv: [], flags: {}, secs: 0 };
     held = null;
-    lastHint = "";
+    lastHint = ""; showHint("");
     scareIn = 20 + Math.random() * 15;
     save();
     $("startScreen").hidden = true;
@@ -1086,7 +1100,7 @@
   }
   function nextRoom() {
     held = null;
-    lastHint = "";
+    lastHint = ""; showHint("");
     run().room++;
     run().inv = run().inv.filter((id) => id === "ring"); // the ring comes with you to the chapel
     if (run().room >= LEVELS[run().level].length) { finishLevel(); return; }
@@ -1133,6 +1147,12 @@
   // Hints: you start with 3 free ones. After that, a hint costs 20 coins.
   // (If you ask again before doing anything new, you see the same hint for free.)
   let lastHint = "";
+  // Hints go in their own box, so surprises (like a BOOM) don't make them disappear
+  function showHint(t) {
+    const box = $("hintBox");
+    box.textContent = t;
+    box.hidden = !t;
+  }
   function renderMoney() {
     $("coinLabel").textContent = `💰 ${s.coins}`;
     $("hintBtn").textContent = s.hints > 0 ? `💡 Hint (${s.hints} free)` : `💡 Hint (💰${HINT_COST})`;
@@ -1140,12 +1160,12 @@
   $("hintBtn").addEventListener("click", () => {
     if (!run() || paused()) return;
     const h = roomNow().hint();
-    if (h === lastHint) { say("💡 " + h); return; }
+    if (h === lastHint) { showHint("💡 " + h); return; }
     if (s.hints > 0) {
       s.hints--;
       lastHint = h;
       save(); renderMoney();
-      say(`💡 ${h} (${s.hints} free hint${s.hints === 1 ? "" : "s"} left)`);
+      showHint(`💡 ${h} (${s.hints} free hint${s.hints === 1 ? "" : "s"} left)`);
       return;
     }
     if (s.coins < HINT_COST) {
@@ -1159,7 +1179,7 @@
         s.coins -= HINT_COST;
         lastHint = h;
         save(); renderMoney(); closeLook();
-        say("💡 " + h);
+        showHint("💡 " + h);
       });
       box.appendChild(b);
     });

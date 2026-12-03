@@ -35,6 +35,8 @@
     main { max-width: 980px; margin: 0 auto; padding: 10px 16px 32px; display: grid; gap: 10px; }
     .room-title { font-size: 1.3rem; font-weight: 900; }
     .room-title small { font-weight: 700; color: #c9b9e8; font-size: 0.9rem; margin-left: 6px; }
+    .hint-box { margin-top: 6px; font-weight: 700; color: #1d2a3a; background: #fff3a8; border: 2px solid #f2c94c; border-radius: 12px; padding: 8px 12px; line-height: 1.35; }
+    .hint-box[hidden] { display: none; }
     .msg { min-height: 2.6em; font-weight: 700; color: #fff3c4; background: rgba(0,0,0,0.25); border-radius: 12px; padding: 8px 12px; line-height: 1.35; }
 
     /* The room you're in */
@@ -138,6 +140,7 @@
     <div class="room-title" id="roomTitle"></div>
     <div class="scene" id="scene"></div>
     <div class="msg" id="msg"></div>
+    <div class="hint-box" id="hintBox" hidden></div>
     <div class="inv" id="inv"></div>
   </main>
 
