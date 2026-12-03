@@ -405,14 +405,20 @@
         } },
       ],
       hint() {
-        if (!has("key") && !flag("wardrobe")) return "Look on the floor. Things can hide UNDER other things... and if you find nothing, look AGAIN! 👀";
-        if (!flag("wardrobe")) return "Hold the 🗝️ key (click it in your bag), then click something tall with a keyhole.";
-        if (!flag("painting")) return "Hold the 🔦 flashlight and click the painting on the wall.";
-        if (!flag("bedNote")) return "The flashlight can also help you see somewhere dark... like under something.";
-        if (!has("candle") && !flag("window")) return "Something warm is on the little table... take it!";
-        if (!flag("window")) return "Hold the 🕯️ candle and click something cold and foggy.";
-        if (!flag("pillow")) return "You have ①, ② and ③... where's ④? Search something soft on the bed, again and again. Don't believe the Trickster!";
-        return "Read the 🗺️ map in your bag and count carefully! ① = stars. ② = stars minus trees. ③ = the clock's hour. ④ = ② plus ③. And don't trust the note on the desk!";
+        // Before the wardrobe is open, you don't have the map or the flashlight yet
+        const wardrobe = flag("wardrobe") ? null
+          : has("key") ? "You need what's in the wardrobe first! Hold the 🗝️ key (click it in your bag), then click the wardrobe."
+          : "You need what's in the wardrobe first, but it's locked. Look on the floor... things can hide UNDER other things. If you find nothing, look AGAIN! 👀";
+        return [
+          ["① the first number", !flag("painting") ? (wardrobe || "Hold the 🔦 flashlight and click the painting on the wall.")
+            : "① = how many ⭐ are on the map. Click the 🗺️ map in your bag and count only the stars!"],
+          ["② the second number", !flag("window") ? (has("candle") ? "Hold the 🕯️ candle and click something cold and foggy." : "Something warm is on the little table... take it! 🕯️")
+            : wardrobe || "② = ⭐ take away 🌲. On the 🗺️ map, count the stars, count the trees, then do stars minus trees."],
+          ["③ the third number", !flag("bedNote") ? (wardrobe || "The flashlight can help you see somewhere dark... like under the bed! 🔦")
+            : "③ = the hour on the ship's clock. Look where the short red hand points!"],
+          ["④ the fourth number", !flag("pillow") ? "Search something soft on the bed, again and again. Don't believe the Trickster! 💤"
+            : "④ = ② + ③. Add your second and third numbers together! (And don't trust the note on the desk.)"],
+        ];
       },
     },
     // ===== Level 1, Room 2: exciting =====
@@ -485,12 +491,18 @@
         } },
       ],
       hint() {
-        if (!flag("globe")) return "Something round on the floor can spin... spin it more than once! 🌍";
-        if (!flag("desk")) return "The globe's note says \"Read me backwards!\" So press the colors in the OPPOSITE order: last one first!";
-        if (!flag("shield")) return "Read the 📜 note from the desk. Then hold the 🔍 magnifying glass and look at the knight's shield.";
-        if (!flag("shelf")) return "Count the RED books 📕 on the bookshelf's top shelf.";
-        if (!flag("book")) return "Book number = red books + the shield's Roman number (I = 1, II = 2, III = 3). Don't trust the Trickster!";
-        return "Hold the 🔑 golden key and click the door!";
+        if (flag("book")) return "Hold the 🔑 golden key and click the door!";
+        const t = [];
+        if (!flag("desk")) t.push(["🎨 The desk's color lock", !flag("globe") ? "Something round on the floor can spin... spin it more than once! 🌍"
+          : "The globe's note says \"Read me backwards!\" So press the colors in the OPPOSITE order: last one first!"]);
+        t.push(["🛡️ The knight's shield", !flag("desk") ? "You need something from the desk first. 🗄️"
+          : !flag("shield") ? "Hold the 🔍 magnifying glass and look at the knight's shield."
+          : "The shield has an old Roman number: I = 1, II = 2, III = 3."]);
+        t.push(["📕 The red books", !flag("shelf") ? "Click the bookshelf and count the RED books 📕 on the top shelf."
+          : "Count only the RED books 📕 on the top shelf (not the other colors)."]);
+        t.push(["📚 Which book to pull", !flag("desk") ? "Open the desk first. There's a note inside! 🗄️"
+          : "Read the 📜 note from the desk (click it in your bag): red books + the shield's number. Don't trust the Trickster!"]);
+        return t;
       },
     },
     // ===== Level 2, Room 3: creepy =====
@@ -545,11 +557,14 @@
       ],
       hint() {
         if (!flag("letter")) return "Read the old letter on the floor. 💌";
-        if (!flag("music")) return "The letter says the song is in the music box. 🎶 It's stuck... try again!";
-        if (!flag("piano")) return "Play the notes on the piano in the order of their little numbers: ① first, then ②, ③, ④, ⑤!";
-        if (!flag("roses")) return "Look at the vase. Count only the DEAD roses 🥀 (not the red roses or the tulips).";
-        if (!flag("mirror")) return "The letter says the mirror knows the secret... 🪞";
-        return "The mirror word ECIWT is backwards: TWICE! So the door number is the dead roses TWO times (dead roses + dead roses).";
+        const t = [];
+        if (!flag("piano")) t.push(["🎹 The ghost song", !flag("music") ? "The letter says the song is in the music box. 🎶 It's stuck... try again!"
+          : "Play the notes on the piano in the order of their little numbers: ① first, then ②, ③, ④, ⑤!"]);
+        else if (!flag("heartIn")) t.push(["💗 The heart key", "Hold the 💗 heart key and click the heart door."]);
+        t.push(["🥀 The dead roses", "Look at the vase. Count only the DEAD roses 🥀 (not the red roses or the tulips)."]);
+        t.push(["🪞 The mirror's secret", !flag("mirror") ? "The letter says the mirror knows the secret... 🪞"
+          : "ECIWT is backwards: TWICE! So the door number is the dead roses TWO times (dead roses + dead roses)."]);
+        return t;
       },
     },
     // ===== Level 2, Room 4: creepy =====
@@ -684,12 +699,15 @@
         } },
       ],
       hint() {
-        if (!flag("bats")) return "Something is hanging from the ceiling... scare them away! 🦇";
-        if (!flag("lightning")) return "You found symbols ① and ②. Where are ③ and ④? Look out the window... and keep looking! ⚡";
-        if (!flag("chest")) return "Press the 4 symbols on the chest in order: ① ② (behind the bats), then ③ ④ (from the lightning).";
-        if (!flag("gearIn")) return "Hold the ⚙️ gear and click the giant clock.";
-        if (!flag("doll")) return "The creepy doll is holding something... 🪆";
-        return "Read the clock picture on the doll's note (look at the short hand), then count forward that many hours. After 12 comes 1! And don't trust the scratched note.";
+        const t = [];
+        if (!flag("chest")) {
+          t.push(["① ② symbols", "Something is hanging from the ceiling... scare them away! 🦇"]);
+          t.push(["③ ④ symbols", "Look out the window... and keep looking! ⚡"]);
+          t.push(["🗃️ The chest lock", "Press the 4 symbols on the chest in order: ①, ②, ③, ④."]);
+        } else if (!flag("gearIn")) t.push(["⚙️ The gear", "Hold the ⚙️ gear and click the giant clock."]);
+        t.push(["🕰️ The right time", !flag("doll") ? "The creepy doll is holding something... 🪆"
+          : "Look at the clock on the doll's note (the short red hand), then count forward that many hours. After 12 comes 1! And don't trust the scratched note."]);
+        return t;
       },
     },
     // ===== Level 3, Room 1: romantic =====
@@ -734,11 +752,13 @@
         } },
       ],
       hint() {
-        if (!flag("red")) return "The letters are hidden in the flowers. Search the red roses... more than once! 🌹";
-        if (!flag("pink")) return "Look in the pink flowers too. 🌸";
-        if (!flag("moon")) return "The white flowers are too dark to see. Can you help the moon come out? 🌙";
-        if (!flag("white")) return "Now the moon is out, look at the white flowers! 💮";
-        return "Put the letters in order: ① ② ③ (and don't trust the yellow flowers 😈)!";
+        return [
+          ["① the first letter", "Search the red roses... more than once! 🌹"],
+          ["② the second letter", "Look in the pink flowers. 🌸"],
+          ["③ the third letter", !flag("moon") ? "It's too dark to see the white flowers. Can you help the moon come out? Try more than once! 🌙"
+            : "Now the moon is out, look at the white flowers! 💮"],
+          ["🔤 The gate", "Type the letters in order: ① ② ③. And don't trust the yellow flowers 😈!"],
+        ];
       },
     },
     // ===== Level 3, Room 2: romantic =====
@@ -820,10 +840,12 @@
         } },
       ],
       hint() {
-        if (!flag("glass")) return "Look at the colorful glass window. 🌈";
-        if (!flag("organ")) return "There's a note hidden on the organ. Press it more than once! 🎹";
-        if (!flag("lit")) return "Light the window's 4 colors in RAINBOW order: red, orange, yellow, green, blue, purple. Skip the colors that aren't in the window!";
-        return "Hold the 💍 ring and put it on the altar!";
+        if (flag("lit")) return "Hold the 💍 ring and put it on the altar!";
+        return [
+          ["🪟 Which colors", "Look at the colorful glass window. 🌈"],
+          ["🎹 Which order", !flag("organ") ? "There's a note hidden on the organ. Press it more than once! 🎹"
+            : "RAINBOW order is: red, orange, yellow, green, blue, purple. Light only the window's 4 colors, in that order!"],
+        ];
       },
     },
     // ===== Level 4, Room 1: magic =====
@@ -1148,18 +1170,40 @@
   // (If you ask again before doing anything new, you see the same hint for free.)
   let lastHint = "";
   // Hints go in their own box, so surprises (like a BOOM) don't make them disappear
+  // (and after 10 minutes the hint goes away by itself)
+  let hintTimer = null;
   function showHint(t) {
     const box = $("hintBox");
     box.textContent = t;
     box.hidden = !t;
+    clearTimeout(hintTimer);
+    if (t) hintTimer = setTimeout(() => showHint(""), 10 * 60 * 1000);
   }
   function renderMoney() {
     $("coinLabel").textContent = `💰 ${s.coins}`;
     $("hintBtn").textContent = s.hints > 0 ? `💡 Hint (${s.hints} free)` : `💡 Hint (💰${HINT_COST})`;
   }
+  // A room's hint() gives one hint, or a list of [what you're working on, hint].
+  // With a list, you pick what you need help with, and you only get THAT hint.
   $("hintBtn").addEventListener("click", () => {
     if (!run() || paused()) return;
     const h = roomNow().hint();
+    if (typeof h === "string") return giveHint(h);
+    if (h.length === 1) return giveHint(h[0][1]);
+    look("💡🤔", "What do you need help with?", "Pick the one you're working on. You only get the hint for that one!", (box) => {
+      const list = document.createElement("div");
+      list.style.display = "grid";
+      list.style.gap = "8px";
+      for (const [label, text] of h) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "big-btn"; b.textContent = label;
+        b.addEventListener("click", () => { closeLook(); giveHint(text); });
+        list.appendChild(b);
+      }
+      box.appendChild(list);
+    });
+  });
+  function giveHint(h) {
     if (h === lastHint) { showHint("💡 " + h); return; }
     if (s.hints > 0) {
       s.hints--;
@@ -1183,7 +1227,7 @@
       });
       box.appendChild(b);
     });
-  });
+  }
 
   // ---------- Notes: a piece of paper to write your clues on ----------
   $("notesBtn").addEventListener("click", () => {
