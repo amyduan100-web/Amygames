@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghost Hide &amp; Seek</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+  <meta name="description" content="Hide and seek with cute little ghosts! Paint yourself to blend in, spin around the room, or be the seeker and find the hiding ghosts.">
+  <style>
+    :root {
+      --bg: #1c1433;
+      --panel: #fffaff;
+      --panel-ink: #2a1f3d;
+      --muted-ink: #75688f;
+      --text: #f4efff;
+      --accent: #8a5cff;
+      --gold: #ffd257;
+      --good: #4cc38a;
+      --bad: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: radial-gradient(ellipse at 50% 0%, #3a2a66 0%, var(--bg) 60%) fixed, var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh; -webkit-user-select: none; user-select: none;
+    }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.5; }
+    [hidden] { display: none !important; }
+
+    .hud { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: rgba(0,0,0,0.3); font-weight: 700; }
+    .hud .grow { flex: 1; }
+    .hud-btn {
+      background: rgba(255,255,255,0.1); color: var(--text); text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 6px 12px; font-size: 14px;
+    }
+    .hud-btn:hover { background: rgba(255,255,255,0.2); }
+    .timer { font-variant-numeric: tabular-nums; background: rgba(0,0,0,0.3); padding: 4px 12px; border-radius: 999px; }
+    .timer.low { color: #ffb0b0; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 40px; }
+
+    /* Setup */
+    .panel { background: var(--panel); color: var(--panel-ink); border-radius: 20px; padding: 18px 20px 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      max-width: 960px; margin: 0 auto; }
+    .panel h2 { margin: 18px 0 10px; font-size: 1.15rem; }
+    .panel h2:first-child { margin-top: 0; }
+    .label { font-weight: 800; font-size: 14px; color: var(--muted-ink); margin: 10px 0 6px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .sw { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.25); padding: 0; }
+    .sw.on { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.12); }
+    .custom { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; background: #efe6ff; color: var(--panel-ink);
+      border-radius: 999px; padding: 3px 4px 3px 10px; cursor: pointer; }
+    .custom input { width: 34px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+    .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choice { border: 2px solid #ddd0f5; background: #fff; color: var(--panel-ink); border-radius: 14px; padding: 8px 14px; font-weight: 700; }
+    .choice small { display: block; font-weight: 500; color: var(--muted-ink); font-size: 12px; }
+    .choice[aria-pressed="true"] { border-color: var(--accent); background: #f1eaff; box-shadow: 0 0 0 2px var(--accent) inset; }
+    .name-input { border: 2px solid #ddd0f5; border-radius: 12px; padding: 7px 10px; font: inherit; width: 180px; -webkit-user-select: text; user-select: text; }
+    .big { display: block; margin: 22px auto 0; border: 0; border-radius: 999px; padding: 14px 40px; font-size: 1.3rem; font-weight: 800;
+      background: linear-gradient(135deg, #8a5cff, #ff7ac3); color: #fff; box-shadow: 0 6px 16px rgba(138,92,255,0.4); }
+    .big:hover { filter: brightness(1.08); }
+    .wins { text-align: center; color: var(--muted-ink); font-weight: 700; margin: 12px 0 0; }
+
+    /* The paintbrush */
+    .painter { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+    .painter canvas { width: 240px; height: 240px; border-radius: 16px; touch-action: none; cursor: crosshair; flex: none;
+      box-shadow: 0 0 0 3px rgba(138,92,255,0.6); background: #000; }
+    .painter .tools { flex: 1; min-width: 210px; display: grid; gap: 8px; align-content: start; }
+    .painter .choice { padding: 5px 9px; font-size: 13px; border-radius: 12px; }
+    .painter .sw { width: 24px; height: 24px; border-width: 2px; }
+
+    /* Game */
+    .msg { min-height: 1.5em; font-weight: 700; color: #fff3c4; margin: 4px 0 8px; }
+    .play { display: grid; gap: 12px; align-items: start; }
+    @media (min-width: 1020px) { .play { grid-template-columns: 1fr 350px; } }
+    .stage { position: relative; width: 100%; aspect-ratio: 900 / 540; border-radius: 16px; overflow: hidden; border: 5px solid #4a3680;
+      background: #120c22; perspective: 1100px; }
+    .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; transform-origin: 50% 50%; backface-visibility: hidden; }
+    .stage.seeking canvas { cursor: crosshair; }
+    .arrow { position: absolute; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8);
+      background: rgba(30,20,60,0.55); color: #fff; font-size: 20px; font-weight: 900; display: grid; place-items: center; padding: 0; }
+    .arrow:hover { background: rgba(60,40,120,0.8); }
+    .arrow.l { left: 8px; top: 50%; transform: translateY(-50%); }
+    .arrow.r { right: 8px; top: 50%; transform: translateY(-50%); }
+    .arrow.u { top: 8px; left: 50%; transform: translateX(-50%); }
+    .arrow.d { bottom: 8px; left: 50%; transform: translateX(-50%); }
+    .where { position: absolute; z-index: 2; left: 60px; bottom: 10px; background: rgba(30,20,60,0.6); color: #fff; font-weight: 800;
+      font-size: 13px; padding: 3px 10px; border-radius: 999px; pointer-events: none; }
+    @media (max-width: 600px) { .arrow { width: 34px; height: 34px; font-size: 15px; } .where { left: 46px; font-size: 11px; } }
+    .overlay { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; text-align: center; padding: 16px;
+      background: rgba(20,12,40,0.82); }
+    .overlay .box { background: var(--panel); color: var(--panel-ink); border-radius: 18px; padding: 18px 22px; max-width: 460px; width: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); max-height: 100%; overflow: auto; }
+    .overlay h3 { margin: 0 0 8px; font-size: 1.4rem; }
+    .overlay p { margin: 6px 0; }
+    .overlay .count { font-size: clamp(2rem, 9vw, 4rem); font-weight: 900; color: #fff; }
+    .overlay .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+    .overlay .btns button { border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 800; background: var(--accent); color: #fff; }
+    .overlay .btns button.alt { background: #e8dcff; color: var(--panel-ink); }
+    .list { text-align: left; margin: 8px auto 0; padding: 0; list-style: none; max-width: 340px; }
+    .list li { padding: 3px 0; }
+
+    .side { display: grid; gap: 10px; }
+    .controls { background: rgba(0,0,0,0.28); border-radius: 16px; padding: 10px 12px; display: grid; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row .grow { flex: 1; }
+    .meter { flex: 1; min-width: 120px; height: 16px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: hidden; }
+    .meter i { display: block; height: 100%; width: 0; border-radius: 999px; transition: width 0.15s, background 0.3s; }
+    .meter-text { font-weight: 800; }
+    .pill { border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: var(--text); border-radius: 999px; padding: 7px 14px; font-weight: 800; }
+    .pill:hover { background: rgba(255,255,255,0.22); }
+    .pill.go { background: var(--good); border-color: var(--good); color: #10301f; }
+    .controls .custom { background: rgba(255,255,255,0.9); }
+    .found-text { font-weight: 800; font-size: 1.1rem; }
+    .tip { font-size: 13px; color: #d9ccf5; }
+
+    /* The little map of the room (like an unfolded box) */
+    .map { display: grid; grid-template-columns: repeat(4, 54px); grid-template-rows: repeat(3, 38px); gap: 3px; justify-content: center; }
+    .map button { border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); color: #fff; border-radius: 8px; padding: 0;
+      font-size: 11px; font-weight: 800; line-height: 1.1; }
+    .map button.on { border-color: var(--gold); background: rgba(255,210,87,0.3); }
+    .map .up { grid-column: 2; grid-row: 1; } .map .left { grid-column: 1; grid-row: 2; } .map .front { grid-column: 2; grid-row: 2; }
+    .map .right { grid-column: 3; grid-row: 2; } .map .back { grid-column: 4; grid-row: 2; } .map .down { grid-column: 2; grid-row: 3; }
+  </style>
+  <!-- Same emojis on every device (Twemoji pictures) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous"></script>
+  <script defer src="../../js/emoji.js"></script>
+</head>
+<body>
+  <header class="hud">
+    <a class="hud-btn" href="../../index.html">← Games</a>
+    <span>👻 Ghost Hide &amp; Seek</span>
+    <span id="phase"></span>
+    <span class="grow"></span>
+    <span class="timer" id="timer" hidden></span>
+    <button class="hud-btn" id="setupBtn" type="button" hidden>⚙️ Change things</button>
+  </header>
+
+  <main>
+    <!-- Make your ghost and pick how to play -->
+    <section class="panel" id="setup">
+      <h2>1. Hide or seek?</h2>
+      <div class="choices" id="roleChoices"></div>
+
+      <h2>2. How good are the other ghosts?</h2>
+      <div class="choices" id="diffChoices"></div>
+
+      <h2>3. Where do you play?</h2>
+      <div class="choices" id="placeChoices"></div>
+      <div class="label">Every place is a whole room: 4 walls, the ceiling and the floor. Spin around with the arrows!</div>
+
+      <h2>4. Your ghost 👻</h2>
+      <div class="label">You paint your ghost in the game, after you see where you're hiding. 🖌️</div>
+      <div class="label">Wear something</div>
+      <div class="choices" id="accChoices"></div>
+      <div class="label">Name</div>
+      <input class="name-input" id="nameInput" maxlength="12" placeholder="Your ghost's name">
+
+      <button class="big" id="startBtn" type="button">Play! 👻</button>
+      <p class="wins" id="wins"></p>
+    </section>
+
+    <!-- The game -->
+    <section id="game" hidden>
+      <div class="msg" id="msg"></div>
+      <div class="play">
+        <div class="stage" id="stage">
+          <canvas id="cv" width="900" height="540"></canvas>
+          <button class="arrow l" id="goL" type="button" aria-label="Spin left">◀</button>
+          <button class="arrow r" id="goR" type="button" aria-label="Spin right">▶</button>
+          <button class="arrow u" id="goU" type="button" aria-label="Look up">▲</button>
+          <button class="arrow d" id="goD" type="button" aria-label="Look down">▼</button>
+          <span class="where" id="where"></span>
+          <div class="overlay" id="overlay" hidden></div>
+        </div>
+
+        <div class="side">
+          <div class="controls">
+            <div class="row"><span class="tip">🗺️ The room (tap a side to look at it):</span></div>
+            <div class="map" id="map"></div>
+          </div>
+
+          <div class="controls" id="hideControls" hidden>
+            <div class="row">
+              <span class="meter-text"><span id="meterNum">Hidden: 0%</span> <span id="meterFace"></span></span>
+              <div class="meter"><i id="meterBar"></i></div>
+            </div>
+            <div class="tip">🖌️ This is you, zoomed in, with what's behind you. Paint yourself to match!</div>
+            <div class="painter" id="painter">
+              <canvas id="paintCv" width="320" height="320"></canvas>
+              <div class="tools">
+                <div class="swatches" id="paintSwatches"></div>
+                <div class="tip">Shades: lighter ⬅ ➡ darker (tap one to get even more shades)</div>
+                <div class="swatches" id="shadeSwatches"></div>
+                <div><label class="custom">🎨 Any color <input type="color" id="paintColor"></label></div>
+                <div class="choices" id="paintTools"></div>
+                <div class="choices" id="faceTools"></div>
+              </div>
+            </div>
+            <div class="row">
+              <button class="pill" id="accBtn" type="button"></button>
+              <button class="pill go" id="readyBtn" type="button">I'm hidden! ✅</button>
+            </div>
+            <div class="tip" id="hideTip"></div>
+          </div>
+
+          <div class="controls" id="seekControls" hidden>
+            <div class="row">
+              <span class="found-text" id="foundText"></span>
+              <span class="grow"></span>
+              <button class="pill" id="hintBtn" type="button"></button>
+            </div>
+            <div class="tip" id="seekTip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="places.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

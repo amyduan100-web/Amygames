@@ -219,6 +219,28 @@ An escape room story. You and your friend Lily were exploring an old mansion whe
   - Level 4: sparkles, flying books, a wise owl.
   - There are spooky sounds too (🔊 turns them on and off).
 
+### Ghost Hide & Seek 👻🙈
+Hide and seek with cute little ghosts! Ghosts paint themselves with a paintbrush, so the trick is to paint yourself to match whatever is behind you.
+
+- **Start**: pick 🙈 Hider or 🔍 Seeker, then how good the other ghosts are, then where to play. You can also pick something to wear (🎀 🌸 👑 🎩 ⭐) and a name.
+- **A whole room**: every place has 4 walls, plus the ceiling (or sky) and the floor (or ground). Spin around with ◀ ▶ ▲ ▼ (or the arrow keys), or tap a side on the 🗺️ room map.
+- **Hider 🙈**: Peek-a-Boo counts to 60. Spin around, tap where you want to hide, then paint yourself.
+  - The paint window shows you zoomed in, with what's behind you. There are brushes (small, medium, big), 🎯 **Copy a color** (grab a color from behind you), 🪣 Fill all and ↩️ Undo. Each place has lots of its own colors, plus 🎨 any color, and a row of **shades** (lighter ⬅ ➡ darker). Tap a shade to get even more shades of that one.
+  - Your eyes, smile and cheeks are painted on too, so you can **paint over your eyes** to hide better. The 👀 😌 🙂 😊 buttons paint a face back on.
+  - The **Hidden** meter shows how well you blend in. Press **I'm hidden!** when you're ready.
+  - Then Peek-a-Boo searches with a flashlight for 60 seconds, flying from side to side (the map shows 🔦 where it is). If nobody finds you, you win!
+  - Moving or painting while Peek-a-Boo is looking makes you easy to see. Hats make you a little easier to see too.
+- **Seeker 🔍**: cover your eyes while the ghosts hide, then spin around the room and tap them before time runs out. Watch for ghosts that giggle and wiggle! You get 2 💡 hints (a hint tells you which side someone is on).
+- **How good are the other ghosts?**
+  - 🤪 Super easy: 4 silly ghosts that paint themselves right, then add a bright stripe or spots (like a yellow stripe on a black wall!). 2½ minutes, and the map shows how many are on each side.
+  - 🙂 Easy: 4 ghosts that paint themselves one color (usually a good one), 2 minutes.
+  - 😏 Medium: 5 ghosts that copy the background, but a bit wrong, with **no eyes or face**. 1 minute 40 seconds. A wrong tap costs 1 second.
+  - 😈 Tricky: 6 ghosts that copy the background almost perfectly, with no face. 1½ minutes. A wrong tap costs 2 seconds. As hider, the seeker is fast and smart.
+  - 💀 Super hard: 6 ghosts that copy the background perfectly, with no face. 1 minute 40 seconds. A wrong tap costs 3 seconds. As hider, the seeker is the fastest and smartest. Even a perfectly painted ghost only wins sometimes!
+  - When ghosts giggle, they wiggle and their outline **shimmers**. That is the best clue on the hard levels.
+- **4 places**: 🧸 Toy Room, 🌷 Garden, 🍭 Candy Land and 🕸️ Spooky Attic, or 🎲 Surprise me. The pictures of the rooms are in `games/ghost-hide-seek/places.js`.
+- After a round, press 👀 **Look around** to see where everyone was hiding. Your wins as hider and seeker are saved.
+
 ## Emojis
 All the games show the same emoji pictures on every computer, iPad and phone. They come from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). The good witch has her own picture (`assets/witch.svg`), based on Twemoji, with long brown hair and a blue headband. The code that does this is in `js/emoji.js`.
 
