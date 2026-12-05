@@ -283,6 +283,7 @@
       }
       S.me = { name: save.name || "You", me: true, side: "front", x: W / 2, y: H / 2, tx: W / 2, ty: H / 2,
         skin: faceSkin("#ffffff", ["eyes", "smile", "cheeks"]), alpha: 0.9, acc: save.acc, found: false, wiggleUntil: 0 };
+      S.me.startSkin = newSkin(); S.me.startSkin.getContext("2d").drawImage(S.me.skin, 0, 0); // the eraser brings this back
       S.hiders.push(S.me);
       S.seeker = { name: "Peek-a-Boo", side: "front", x: W / 2, y: 130, tx: W / 2, ty: 130, pause: 0, travel: 0, alpha: 1, acc: "none", wiggleUntil: 0,
         skinOpen: faceSkin("#ffffff", ["eyes", "smile", "cheeks"]), skin: faceSkin("#ffffff", ["sleepy", "smile", "cheeks"]) };
@@ -420,6 +421,7 @@
     $("paintColor").value = P.color;
     const box = $("paintTools"); box.innerHTML = "";
     BRUSHES.forEach(([s, name]) => toolButton(box, `🖌️ ${name}`, P.tool === "brush" && P.size === s, () => { P.size = s; P.tool = "brush"; buildPaintTools(); }));
+    toolButton(box, "🧽 Eraser", P.tool === "eraser", () => { P.tool = P.tool === "eraser" ? "brush" : "eraser"; buildPaintTools(); });
     toolButton(box, "🎯 Copy a color", P.tool === "drop", () => { P.tool = P.tool === "drop" ? "brush" : "drop"; buildPaintTools(); });
     toolButton(box, "🪣 Fill all", null, () => {
       if (!canPaint()) return;
@@ -451,6 +453,14 @@
     return { x: wx - g.x, y: wy - g.y, wx, wy };
   }
   function dab(a, b) {
+    if (P.tool === "eraser") { // rub out the paint, back to how you started
+      const k = skinCtx(S.me.skin);
+      k.save(); k.globalCompositeOperation = "destination-out"; k.lineWidth = P.size * 2; k.lineCap = "round"; k.lineJoin = "round";
+      k.beginPath(); k.moveTo(a.x, a.y); k.lineTo(b.x + 0.01, b.y); k.stroke(); k.restore();
+      const k2 = S.me.skin.getContext("2d");
+      k2.save(); k2.setTransform(1, 0, 0, 1, 0, 0); k2.globalCompositeOperation = "destination-over"; k2.drawImage(S.me.startSkin, 0, 0); k2.restore();
+      painted(); return;
+    }
     const k = skinCtx(S.me.skin);
     k.strokeStyle = P.color; k.lineWidth = P.size * 2; k.lineCap = "round"; k.lineJoin = "round";
     k.beginPath(); k.moveTo(a.x, a.y); k.lineTo(b.x + 0.01, b.y); k.stroke();

@@ -8,8 +8,9 @@
   const $ = (id) => document.getElementById(id);
   const SAVE_KEY = "amygames.escape.save";
   // How fast you must escape a level to unlock the next one. Levels with 3 rooms get more time!
-  const unlockSecs = (level) => (LEVEL_ROOMS[level] >= 3 ? 90 : 60) * 60;
-  const unlockText = (level) => (unlockSecs(level) === 3600 ? "1 hour" : "1 and a half hours");
+  // (Levels 8 and up have 3 puzzles in every room, so they get 2 hours)
+  const unlockSecs = (level) => (level >= 8 ? 120 : level >= 5 || LEVEL_ROOMS[level] >= 3 ? 90 : 60) * 60;
+  const unlockText = (level) => ({ 3600: "1 hour", 5400: "1 and a half hours", 7200: "2 hours" })[unlockSecs(level)];
   const LEVEL_ROOMS = { 1: 2, 2: 3, 3: 3, 4: 3 };
   const FREE_HINTS = 3;        // everyone starts with 3 free hints
   const HINT_COST = 20;        // after that, a hint costs 20 coins
@@ -79,6 +80,7 @@
 
   // New answers for every round (same puzzles, different answers!)
   function newAnswers(level) {
+    if (level >= 5) return MORE.answers(level); // Levels 5 and up (more-levels.js)
     if (level === 1) {
       // Bedroom code: ① = stars on the map, ② = stars − trees, ③ = the hour on the clock, ④ = ② + ③
       const stars = rint(4, 9), trees = rint(1, stars - 1);
@@ -1006,20 +1008,26 @@
     },
   ];
   const LEVELS = { 1: [0, 1], 2: [2, 3, 4], 3: [5, 6, 7], 4: [8, 9, 10] };
-  const MAX_LEVEL = 4;
+  // Levels 5 and up: a magic compass adventure, then Endless levels that never stop (more-levels.js)
+  const MORE = window.EscapeMoreLevels({
+    ITEMS, run, has, flag, setFlag, held: () => held, say, give, takeAway, look, lookNote, closeLook, wrong, codeLock, buttonLock,
+    searchAgain, shakeObj, sound, nextRoom: () => nextRoom(), render: () => render(), pick, shuffle, rint, clockSVG,
+  });
+  const roomsIn = (level) => (level >= 5 ? MORE.roomCount(level) : LEVELS[level].length);
+  const levelInfo = (level) => LEVEL_INFO[level] || MORE.info(level);
   const LEVEL_INFO = {
     1: { icon: "🧭📚", name: "Level 1 ⚡ exciting", rooms: "2 rooms: the Explorer's Bedroom and the Secret Library" },
     2: { icon: "👻🧟🦇", name: "Level 2 👻 creepy", rooms: "3 rooms: the Haunted Ballroom, the Mad Scientist's Lab and the Clock Tower Attic" },
     3: { icon: "🌹💌⛪", name: "Level 3 💕 romantic", rooms: "3 rooms: the Moonlit Rose Garden, the Love Letter Tower and the Starlight Chapel" },
     4: { icon: "🪞🧙💎", name: "Level 4 ✨ magic", rooms: "3 rooms: the Hall of Mirrors, the Wizard's Study and the Treasure Vault" },
   };
-  const roomNow = () => ROOMS[LEVELS[run().level][run().room]];
+  const roomNow = () => (run().level >= 5 ? MORE.room(run()) : ROOMS[LEVELS[run().level][run().room]]);
 
   // ---------- Drawing the room ----------
   function render() {
     const r = roomNow();
-    $("levelLabel").textContent = `Level ${run().level} · Room ${run().room + 1} of ${LEVELS[run().level].length}`;
-    $("roomTitle").innerHTML = `${r.name} <small>${{ creepy: "👻 creepy", exciting: "⚡ exciting", romantic: "💕 romantic", magic: "✨ magic" }[r.mood]}</small>`;
+    $("levelLabel").textContent = `Level ${run().level} · Room ${run().room + 1} of ${roomsIn(run().level)}`;
+    $("roomTitle").innerHTML = `${r.name} <small>${{ creepy: "👻 creepy", exciting: "⚡ exciting", romantic: "💕 romantic", magic: "✨ magic", ...MORE.moodLabels }[r.mood]}</small>`;
     const sc = $("scene");
     sc.className = "scene " + r.style;
     sc.innerHTML = '<div class="floor"></div>';
@@ -1055,6 +1063,19 @@
     const sc = $("scene");
     const mood = roomNow().mood;
     const creepy = mood === "creepy";
+    // Pirate, ice, jungle, ocean, space and dragon rooms have their own surprises
+    const extra = MORE.scare(mood);
+    if (extra) {
+      const [icon, text, big] = extra;
+      const d = document.createElement("div");
+      d.className = "fly-ghost";
+      d.textContent = icon;
+      sc.appendChild(d);
+      setTimeout(() => d.remove(), 4700);
+      if (big) { sc.classList.remove("shake-screen"); void sc.offsetWidth; sc.classList.add("shake-screen"); sound("boom"); } else sound("ding");
+      say(text);
+      return;
+    }
     // Romantic and magic rooms have sweet surprises instead
     if (mood === "romantic" || mood === "magic") {
       const sweet = mood === "romantic"
@@ -1128,7 +1149,7 @@
     lastHint = ""; showHint("");
     run().room++;
     run().inv = run().inv.filter((id) => id === "ring"); // the ring comes with you to the chapel
-    if (run().room >= LEVELS[run().level].length) { finishLevel(); return; }
+    if (run().room >= roomsIn(run().level)) { finishLevel(); return; }
     save();
     render();
     const r = roomNow();
@@ -1153,13 +1174,11 @@
       1: { art: "🎉🔓", title: "You escaped Level 1!", text: "The library door swings open... but it leads deeper into the mansion... where things get CREEPY... 👻🧟🦇" },
       2: { art: "🌙🏰", title: "You escaped Level 2!", text: "The clock goes BONG... BONG... BONG... and the clock face swings open: a ladder to the roof! From up there you see a secret garden glowing in the moonlight... 🌹💕" },
       3: { art: "👸💕🤴", title: "You escaped Level 3!", text: "You put the ring on the altar... and the Ghost Princess appears! She and the Prince float toward each other and dance together under the stars. 💕 Together again after 100 years! \"Thank you,\" they whisper. \"Let us show you the mansion's secret...\" ✨" },
-      4: { art: "👑💎🏆", title: "YOU FOUND THE TREASURE!", text: "The vault door swings open... gold, jewels and a shining crown! 👑💎 The happy ghosts float by and say: \"It's yours! You were the bravest, smartest explorers ever!\" You and Lily walk out into the sunshine, rich and FREE! 🌅🎉<br><br><b>You beat the whole game!</b>" },
+      4: { art: "👑💎🧭", title: "YOU FOUND THE TREASURE!", text: "The vault door swings open... gold, jewels and a shining crown! 👑💎 The happy ghosts float by and say: \"It's yours! You were the bravest, smartest explorers ever!\"<br><br>But wait... inside the crown there's a tiny <b>magic compass</b> 🧭. It starts to spin... faster and faster... A NEW ADVENTURE is waiting!" },
     };
-    const end = ENDINGS[level];
+    const end = ENDINGS[level] || MORE.ending(level);
     const timeLine = `<br><br>Your time: <b>${timeText(secs)}</b>.`;
-    if (level === MAX_LEVEL) {
-      story(end.art, end.title, `${end.text}${timeLine}${coinsText}`, "Play again (new answers) 🔁", () => startLevel(level), "Back to levels", showMenu);
-    } else if (secs < unlockSecs(level)) {
+    if (secs < unlockSecs(level)) {
       s.unlocked = Math.max(s.unlocked, level + 1); save();
       story(end.art, end.title, `${end.text}${timeLine} That's under ${unlockText(level)}, so <b>Level ${level + 1} is unlocked!</b>${coinsText}`,
         `Play Level ${level + 1} ▶`, () => startLevel(level + 1), "Back to levels", showMenu);
@@ -1261,8 +1280,9 @@
       box.appendChild(d);
     };
     if (s.run) add("▶️", "Continue", `Level ${s.run.level}, room ${s.run.room + 1}`, "Continue", true, () => { $("startScreen").hidden = true; held = null; render(); say("Welcome back! Find the clues. 🔍"); });
-    for (let lv = 1; lv <= MAX_LEVEL; lv++) {
-      const info = LEVEL_INFO[lv];
+    // All the levels you've opened, plus the next locked one (the levels never end!)
+    for (let lv = 1; lv <= Math.max(10, s.unlocked + 1); lv++) {
+      const info = levelInfo(lv);
       const open = s.unlocked >= lv;
       const text = open ? `${info.rooms}${s.best[lv] ? `<br>Best: ${timeText(s.best[lv])}` : ""}` : `🔒 Escape Level ${lv - 1} in under ${unlockText(lv - 1)} to unlock it!`;
       add(info.icon, info.name, text, s.run && s.run.level === lv ? "Start over" : "Play", open, () => startLevel(lv));

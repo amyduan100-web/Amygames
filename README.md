@@ -200,8 +200,13 @@ An escape room story. You and your friend Lily were exploring an old mansion whe
 - **Level 1 ⚡ exciting** (2 rooms): 🧭 the Explorer's Bedroom and 📚 the Secret Library.
 - **Level 2 👻 creepy** (3 rooms): 👻 the Haunted Ballroom, 🧟 the Mad Scientist's Lab and 🦇 the Clock Tower Attic.
 - **Level 3 💕 romantic** (3 rooms): 🌹 the Moonlit Rose Garden, 💌 the Love Letter Tower and ⛪ the Starlight Chapel. Help the Ghost Prince find his Princess!
-- **Level 4 ✨ magic** (3 rooms): 🪞 the Hall of Mirrors, 🧙 the Wizard's Study and 💎 the Treasure Vault (answer 3 riddles to find the treasure).
-- **No countdown**, but escape a level fast to unlock the next one: **under 1 hour** for Level 1 (2 rooms), **under 1 and a half hours** for Levels 2, 3 and 4 (3 rooms each). If you take longer, play again.
+- **Level 4 ✨ magic** (3 rooms): 🪞 the Hall of Mirrors, 🧙 the Wizard's Study and 💎 the Treasure Vault (answer 3 riddles to find the treasure). Inside the treasure there's a **magic compass** 🧭...
+- **Levels 5 to 10: the magic compass adventure.** Every room has 2 or 3 puzzles. Each puzzle gives you a thing, and the door needs **all** of them. Each level is harder than the one before.
+  - Level 5 🏴‍☠️ Pirate Ship, Level 6 ❄️ Ice Castle, Level 7 🌴 Jungle Temple, Level 8 🌊 Underwater Palace, Level 9 🚀 Space Station, Level 10 🐉 Dragon's Castle.
+- **Level 11 and up: ♾️ Endless!** The levels never end. Every Endless level makes 3 brand new rooms from 18 kinds of puzzles, in a random place (pirate ship, ice castle, jungle, ocean, space, dragon castle, mansion, haunted house or wizard tower). Every level is harder than the last: bigger numbers, longer codes, more patterns, more riddles, and clues that hide better.
+- The puzzle kinds: what number comes next, picture patterns, math stories, counting, old tally writing (◎ = 5, ○ = 1), counting corners of shapes, memory, putting math blocks in order, the star map (every row and column once), the four chests (logic with guards and a lying jester 🤡), coin values, stepping stones (only even numbers...), someone who says everything backwards, secret flag codes, the magic scale, riddles, map grids (like B3) and clocks.
+- **Hard mode:** 3 wrong tries in a row and the lock **jams** for a while. Wrong answers in patterns, riddles and stepping stones send you back to the start.
+- **No countdown**, but escape a level fast to unlock the next one: **under 1 hour** for Level 1 (2 rooms), **under 1 and a half hours** for Levels 2 to 7 (3 rooms each), and **under 2 hours** for Level 8 and up (3 puzzles in every room). If you take longer, play again.
 - Every round has the **same puzzles but different answers**, so you can't just remember them!
 - The puzzles make you **think**:
   - counting and a little math
@@ -226,7 +231,7 @@ Hide and seek with cute little ghosts! Ghosts paint themselves with a paintbrush
 - **A whole room**: every place has 4 walls, plus the ceiling (or sky) and the floor (or ground). Spin around with ◀ ▶ ▲ ▼ (or the arrow keys), or tap a side on the 🗺️ room map.
 - **Hider 🙈**: Peek-a-Boo counts to 60. Spin around, tap where you want to hide, then paint yourself.
   - The paint window shows you zoomed in, with what's behind you. There are brushes (small, medium, big), 🎯 **Copy a color** (grab a color from behind you), 🪣 Fill all and ↩️ Undo. Each place has lots of its own colors, plus 🎨 any color, and a row of **shades** (lighter ⬅ ➡ darker). Tap a shade to get even more shades of that one.
-  - Your eyes, smile and cheeks are painted on too, so you can **paint over your eyes** to hide better. The 👀 😌 🙂 😊 buttons paint a face back on.
+  - Your eyes, smile and cheeks are painted on too, so you can **paint over your eyes** to hide better. The 👀 😌 🙂 😊 buttons paint a face back on, and the 🧽 **Eraser** rubs paint off (back to your white ghost).
   - The **Hidden** meter shows how well you blend in. Press **I'm hidden!** when you're ready.
   - Then Peek-a-Boo searches with a flashlight for 60 seconds, flying from side to side (the map shows 🔦 where it is). If nobody finds you, you win!
   - Moving or painting while Peek-a-Boo is looking makes you easy to see. Hats make you a little easier to see too.

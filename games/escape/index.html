@@ -57,6 +57,19 @@
     .scene.lab .floor { background: repeating-linear-gradient(90deg, #6f8a92 0 46px, #5d777f 46px 48px); }
     .scene.attic { background: linear-gradient(#1b1624, #2c2433 68%); }
     .scene.attic .floor { background: repeating-linear-gradient(90deg, #3f3226 0 34px, #35291e 34px 36px); }
+    /* Levels 5 and up */
+    .scene.ship { background: linear-gradient(#2e1f12, #4d3520 68%); }
+    .scene.ship .floor { background: repeating-linear-gradient(90deg, #6b4a2a 0 60px, #5a3d22 60px 63px); }
+    .scene.ice { background: linear-gradient(#5c8fb8, #9cc9ea 68%); }
+    .scene.ice .floor { background: repeating-linear-gradient(90deg, #d8efff 0 70px, #bcdff5 70px 73px); }
+    .scene.jungle { background: radial-gradient(circle at 15% 20%, #3f8a4a 0 60px, transparent 61px), radial-gradient(circle at 85% 15%, #3f8a4a 0 70px, transparent 71px), linear-gradient(#1d4a28, #2f6b3a 68%); }
+    .scene.jungle .floor { background: repeating-linear-gradient(90deg, #6e6a55 0 56px, #5f5b48 56px 59px); }
+    .scene.ocean { background: radial-gradient(circle at 30% 40%, #fff3 0 4px, transparent 5px) 0 0 / 90px 80px, radial-gradient(circle at 70% 20%, #fff2 0 3px, transparent 4px) 0 0 / 70px 90px, linear-gradient(#0b3557, #1b6a9e 68%); }
+    .scene.ocean .floor { background: linear-gradient(#e2cd92, #cdb576); }
+    .scene.space { background: radial-gradient(circle at 20% 15%, #fff 0 1px, transparent 2px) 0 0 / 70px 60px, radial-gradient(circle at 60% 50%, #fffa 0 1px, transparent 2px) 0 0 / 50px 80px, linear-gradient(#05050f, #14143a 68%); }
+    .scene.space .floor { background: repeating-linear-gradient(90deg, #4c5568 0 50px, #3c4455 50px 53px); }
+    .scene.castle { background: repeating-linear-gradient(0deg, transparent 0 44px, #0002 44px 47px), linear-gradient(#3a1f1f, #5c3328 68%); }
+    .scene.castle .floor { background: repeating-conic-gradient(#5a5a5a 0 25%, #4a4a4a 0 50%) 0 0 / 52px 52px; }
     .scene .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.55)); }
     .obj { position: absolute; transform: translate(-50%, -50%); background: none; border: 0; padding: 0; line-height: 1; z-index: 2;
       display: flex; flex-direction: column; align-items: center; transition: transform 0.15s; }
@@ -180,6 +193,7 @@
     </div>
   </div>
 
+  <script src="more-levels.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
