@@ -896,7 +896,76 @@ window.EscapeMoreLevels = function (A) {
         return ["🕛 Time lock", `Read the clock (the short red hand). Then count ${k.data.add} hours ${k.data.back ? "BACKWARDS" : "forward"} on your fingers. After 12 comes 1!`];
       },
     },
+
+    // Lost & Found: no key! Find what a friend lost, and they open the door for you.
+    lost: {
+      gen(d, th) {
+        const hid = th.helper || th.id;
+        const n = Math.min(10, 5 + Math.floor(d / 2));
+        const spots = shuffle(SPOTS).slice(0, n);
+        const real = rint(0, n - 1);
+        const word = spots[real][1].toUpperCase();
+        // The friend remembers a little bit about where it is (harder levels = trickier clue)
+        const sameLetter = spots.filter((s) => s[1][0] === spots[real][1][0]).length;
+        const clueKind = d >= 6 || sameLetter < 2 ? "letters" : "letter";
+        return { helper: hid, spots, real, clueKind, word, need: needFor(d) + (d >= 8 ? 1 : 0) };
+      },
+      things(k) {
+        const a = k.data, h = HELPERS[a.helper], item = `lost_${a.helper}`;
+        const ri = k.id.match(/^r(\d+)/)[1];
+        const where = () => (a.clueKind === "letter"
+          ? `something that starts with the letter <b>${a.word[0]}</b>`
+          : `something with <b>${a.word.length}</b> letters in its name, and the last letter is <b>${a.word[a.word.length - 1]}</b>`);
+        const nothing = ["Nothing in here.", "Just dust... achoo! 🤧", "Nope, not here.", "You find a crumb. Not it!", "Empty!", "Hmm... nothing. Did you look everywhere?"];
+        const things = a.spots.map(([icon, label], i) => ({
+          id: `${pre(k)}spot${i}`, icon, label, size: 44,
+          click() {
+            if (isDone(k) || flag(pre(k) + "found")) return say(pick(["Nothing else in here.", "You already found it!"]));
+            if (i !== a.real) return say(pick(nothing) + "  🔍");
+            if (!searchAgain(pre(k) + "spot", a.need, ["Hmm... you feel something... no, it's nothing.", "You dig deeper... still nothing?", "Almost... keep looking!"])) return;
+            setFlag(pre(k) + "found");
+            give(item); sound("ding");
+            look(h.thing[0], "You found it!", `It's the <b>${h.thing[0]} ${h.thing[1]}</b>! That's what ${h.name} lost! Give it back to ${h.name}.`);
+          },
+        }));
+        things.push({
+          id: pre(k) + "helper", icon: h.icon, label: h.name.replace(/^the /, "").replace(/^./, (c) => c.toUpperCase()), size: 56,
+          click() {
+            if (isDone(k)) return say(`${h.icon} ${h.bye}`);
+            if (A.has(item)) {
+              takeAway(item); setFlag(pre(k) + "done"); setFlag(`door${ri}_${item}`);
+              sound("creak");
+              return look(`${h.icon}${h.thing[0]}🚪`, "Thank you!", `${h.thanks}<br><br>${h.name.replace(/^./, (c) => c.toUpperCase())} opens the door for you! 🚪✨`);
+            }
+            look(h.icon, h.name.replace(/^./, (c) => c.toUpperCase()), `${h.sad}<br><br>"I think I left it in ${where()}... If you find it, I'll open the door for you!"`);
+          },
+        });
+        return things;
+      },
+      hint(k) {
+        if (isDone(k)) return null;
+        const h = HELPERS[k.data.helper];
+        if (A.has(`lost_${k.data.helper}`)) return [`${h.icon} ${h.name}`, `You found it! Click ${h.name} to give it back.`];
+        return [`${h.icon} ${h.name}`, `Click ${h.name} to hear where it might be. Then look in every place that fits. Some places need more than one look!`];
+      },
+    },
   };
+  // The friends who help you (one for each place), and what they lost
+  const HELPERS = {
+    pirate: { icon: "🦜", name: "Polly the parrot", thing: ["🍪", "cracker"], sad: "\"SQUAWK! Polly lost her cracker! Polly is SO hungry!\"", thanks: "\"SQUAWK! CRACKER! Crunch crunch! Thank you, matey!\"", bye: "\"SQUAWK! Bye bye, matey!\"" },
+    frozen: { icon: "🐧", name: "the little penguin", thing: ["🧣", "scarf"], sad: "\"Brrr! I lost my warm scarf and I'm SO cold!\"", thanks: "\"My scarf! Toasty warm! Thank you!\"", bye: "\"Waddle waddle! Bye!\"" },
+    jungle: { icon: "🐒", name: "the baby monkey", thing: ["🪀", "yo-yo"], sad: "\"Ooh ooh... I lost my yo-yo! It was my favorite!\"", thanks: "\"OOH OOH AH AH! My yo-yo! Thank you!\"", bye: "\"Ooh ooh! Bye!\"" },
+    ocean: { icon: "🐙", name: "the octopus", thing: ["👓", "glasses"], sad: "\"I lost my glasses! I can't see ANYTHING! Is that you or a fish?\"", thanks: "\"My glasses! Now I can see you! Thank you, thank you, thank you (I have 8 arms to hug you with)!\"", bye: "\"Blub blub! Bye!\"" },
+    space: { icon: "👽", name: "the little alien", thing: ["🧦", "space sock"], sad: "\"Bleep! I lost my space sock! My foot is cold! Bloop!\"", thanks: "\"BLEEP BLOOP! My sock! Earth kids are the best!\"", bye: "\"Bleep bloop! Bye, Earth kid!\"" },
+    dragon: { icon: "🐲", name: "the baby dragon", thing: ["🧸", "teddy bear"], sad: "\"Waaah! I lost my teddy! I can't sleep without my teddy!\" *a little puff of smoke*", thanks: "\"TEDDY! Thank you!\" The baby dragon hugs you. It's very warm!", bye: "\"Rawr! Bye!\"" },
+    mansion: { icon: "👻", name: "the friendly ghost", thing: ["🎈", "balloon"], sad: "\"Booo-hoo... I lost my balloon! Can you find it?\"", thanks: "\"My balloon! I'm so happy I could BOO!\"", bye: "\"Boo! ...I mean, bye!\"" },
+    haunted: { icon: "👻", name: "the little ghost", thing: ["🎀", "bow"], sad: "\"Ooooh... I lost my pretty bow! Now nobody knows I'm a fancy ghost!\"", thanks: "\"My bow! Now I'm the fanciest ghost! Thank yooooou!\"", bye: "\"Ooooh, bye bye!\"" },
+    wizard: { icon: "🦉", name: "the wizard's owl", thing: ["📜", "magic letter"], sad: "\"Hoo hoo... I lost the wizard's letter! He'll be so grumpy!\"", thanks: "\"Hoo hoo! The letter! Thank you! Now let me open that door...\"", bye: "\"Hoo hoo! Bye!\"" },
+  };
+  for (const [tid, h] of Object.entries(HELPERS)) A.ITEMS[`lost_${tid}`] = { icon: h.thing[0], name: h.thing[1] };
+  // Places where lost things can hide
+  const SPOTS = [["📦", "Box"], ["🧺", "Basket"], ["🪣", "Bucket"], ["🛏️", "Bed"], ["🗄️", "Drawer"], ["🪴", "Plant"], ["👢", "Boot"], ["🎁", "Present"],
+    ["🛢️", "Barrel"], ["🧳", "Suitcase"], ["🪑", "Chair"], ["📚", "Books"], ["🏺", "Vase"], ["🧥", "Coat"], ["🗑️", "Bin"], ["🎒", "Backpack"], ["🛋️", "Sofa"], ["🪞", "Mirror"]];
   const BRIDGE_RULES = {
     even: { text: "EVEN numbers (2, 4, 6, 8...)", test: (n) => n % 2 === 0 },
     odd: { text: "ODD numbers (1, 3, 5, 7...)", test: (n) => n % 2 === 1 },
@@ -906,7 +975,9 @@ window.EscapeMoreLevels = function (A) {
     four: { text: "numbers in the 4 times table (4, 8, 12...)", test: (n) => n % 4 === 0 },
     seven: { text: "numbers with a 7 in them (7, 17, 27, 70...)", test: (n) => String(n).includes("7") },
   };
-  const KIT_IDS = Object.keys(KITS);
+  const KIT_IDS = Object.keys(KITS).filter((id) => id !== "lost");
+  // Some Endless levels are Lost & Found levels: no keys, just find what a friend lost and they open the door
+  const lostLevel = (level) => level > 10 && level % 3 === 0;
   const $look = () => !document.getElementById("lookScreen").hidden;
 
   // ================= The levels =================
@@ -955,10 +1026,16 @@ window.EscapeMoreLevels = function (A) {
     else {
       const theme = endlessTheme(level);
       const names = shuffle(THEMES[theme].rooms).slice(0, 3);
+      const friends = [theme, ...shuffle(Object.keys(HELPERS).filter((id) => id !== theme))]; // a different friend in each room
       let pool = shuffle(KIT_IDS);
       plan = names.map((name, i) => {
         if (pool.length < kitsPerRoom(level)) pool = shuffle(KIT_IDS);
-        const kits = pool.splice(0, kitsPerRoom(level));
+        const kits = lostLevel(level) ? ["lost"] : pool.splice(0, kitsPerRoom(level));
+        if (lostLevel(level)) {
+          const h = HELPERS[friends[i]];
+          return { theme, name, kits, helper: friends[i], art: `${h.icon}${h.thing[0]}❓`, title: i === 0 ? `Level ${level}: Lost & Found!` : name,
+            text: (i === 0 ? `WHOOSH! The compass takes you to a <b>${THEMES[theme].name}</b>. This time the doors have NO locks and need NO keys... they are stuck! But every room has a friend who lost something. Find it, give it back, and they will open the door for you!<br><br>` : "") + `${h.icon} ${h.name.replace(/^./, (c) => c.toUpperCase())} looks very sad. Maybe you can help?` };
+        }
         return { theme, name, kits, art: `${THEMES[theme].icon}🧭`, title: i === 0 ? `Level ${level}: Endless Adventure!` : name,
           text: i === 0 ? `The magic compass spins and spins... WHOOSH! It takes you to a <b>${THEMES[theme].name}</b>! Every level from now on is NEW, and harder. How far can you go?` : `You go deeper into the ${THEMES[theme].name}...` };
       });
@@ -968,7 +1045,7 @@ window.EscapeMoreLevels = function (A) {
       const rewards = shuffle(range(0, th.rewards.length - 1));
       return {
         theme: r.theme, name: r.name, art: r.art, title: r.title, text: r.text,
-        kits: r.kits.map((kind, i) => ({ kind, id: `r${ri}k${i}`, d: d + ri * 0.5, reward: `${r.theme}${rewards[i]}`, data: KITS[kind].gen(d + Math.floor(ri / 2), { ...th, id: r.theme }) })),
+        kits: r.kits.map((kind, i) => ({ kind, id: `r${ri}k${i}`, d: d + ri * 0.5, reward: `${r.theme}${rewards[i]}`, data: KITS[kind].gen(d + Math.floor(ri / 2), { ...th, id: r.theme, helper: r.helper }) })),
         decor: shuffle(range(0, th.decor.length - 1)).slice(0, 2),
         layout: shuffle(range(0, SLOTS.length - 1)),
       };
@@ -990,16 +1067,19 @@ window.EscapeMoreLevels = function (A) {
     R.decor.forEach((i) => { const [icon, label, text] = th.decor[i]; things.push({ id: "decor" + i, icon, label, size: 40, click() { say(text); } }); });
     things.forEach((t, i) => { const s = SLOTS[R.layout[i % SLOTS.length]]; t.x = s[0]; t.y = s[1]; });
     const pfx = `door${r.room}_`;
-    const needs = R.kits.map((k) => k.reward);
+    const needs = R.kits.filter((k) => k.kind !== "lost").map((k) => k.reward);
+    const friends = R.kits.filter((k) => k.kind === "lost"); // friends who open the door for you
+    const friendsLeft = () => friends.filter((k) => !isDone(k));
     const missing = () => needs.filter((id) => !flag(pfx + id));
-    things.push({ id: "door", icon: "🚪", label: `Door (${needs.map((id) => A.ITEMS[id].icon).join("")})`, x: 92, y: 44, size: 72, click(elx) {
+    things.push({ id: "door", icon: "🚪", label: needs.length ? `Door (${needs.map((id) => A.ITEMS[id].icon).join("")})` : "Door", x: 92, y: 44, size: 72, click(elx) {
       const h = held();
       if (h && needs.includes(h) && !flag(pfx + h)) {
         takeAway(h); setFlag(pfx + h); sound("ding");
         const left = missing();
         if (left.length) return say(`Click! You put the ${A.ITEMS[h].icon} ${A.ITEMS[h].name} in the door. It still needs: ${left.map((id) => A.ITEMS[id].icon).join(" ")}`);
       }
-      if (!missing().length) { sound("creak"); return A.nextRoom(); }
+      if (!missing().length && !friendsLeft().length) { sound("creak"); return A.nextRoom(); }
+      if (!missing().length) { shakeObj(elx); return say(`The door is stuck! It won't open... Maybe ${friendsLeft().map((k) => HELPERS[k.data.helper].icon + " " + HELPERS[k.data.helper].name).join(" and ")} can help you, if you help them first.`); }
       shakeObj(elx);
       say(`The door is locked tight. It has holes for: ${missing().map((id) => A.ITEMS[id].icon + " " + A.ITEMS[id].name).join(", ")}. Find them, hold them, and click the door!`);
     } });
@@ -1025,6 +1105,7 @@ window.EscapeMoreLevels = function (A) {
       return { icon: `${th.icon}🧭`, name: `Level ${level} ${th.label}`, rooms: `3 rooms: ${STORY[level].rooms.map((r) => r.name.replace(/^The /, "the ")).join(", ")}` };
     }
     const th = THEMES[endlessTheme(level)];
+    if (lostLevel(level)) return { icon: `${th.icon}❓`, name: `Level ${level} ❓ Lost & Found: ${th.name}`, rooms: "No keys! Find what each friend lost, and they open the door for you." };
     return { icon: `${th.icon}♾️`, name: `Level ${level} ♾️ Endless: ${th.name}`, rooms: `3 brand new rooms, ${kitsPerRoom(level)} puzzles in each. Harder every level!` };
   }
   function ending(level) {

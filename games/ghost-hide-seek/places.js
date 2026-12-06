@@ -414,5 +414,65 @@
     },
   };
 
-  window.GhostPlaces = { toy, garden, candy, attic };
+  const BASE = { toy, garden, candy, attic };
+  const SIDE_LIST = ["front", "right", "back", "left", "up", "down"];
+  // ---------------- Mixed-up rooms ----------------
+  // Mostly one place, but a few sides come from other places. Then each round it also gets
+  // flipped walls, new colors and random stickers, so there are (almost) unlimited mixed-up rooms!
+  const BRIGHT = ["#ff5c8a", "#ffd23f", "#3fc1ff", "#7be36b", "#b47cff", "#ff9a3c", "#ffffff", "#ff7ad9", "#5ce0c6"];
+  const STICKERS = {
+    star(c, x, y, s, col) { star(c, x, y, 22 * s, col); },
+    balloon(c, x, y, s, col) { line(c, [[x, y + 30 * s], [x + 6 * s, y + 55 * s], [x - 4 * s, y + 80 * s]], 2, "#6b5a7a"); ell(c, x, y, 22 * s, 28 * s, col); circ(c, x - 7 * s, y - 9 * s, 5 * s, "rgba(255,255,255,0.6)"); },
+    dots(c, x, y, s, col) { for (let i = 0; i < 6; i++) circ(c, x + Math.cos(i) * 40 * s * (i % 3), y + Math.sin(i * 2) * 30 * s, 8 * s, col); },
+    flower(c, x, y, s, col) { for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; circ(c, x + Math.cos(a) * 14 * s, y + Math.sin(a) * 14 * s, 11 * s, col); } circ(c, x, y, 9 * s, "#ffd23f"); },
+    candy(c, x, y, s, col) { poly(c, [[x - 18 * s, y], [x - 34 * s, y - 12 * s], [x - 34 * s, y + 12 * s]], col); poly(c, [[x + 18 * s, y], [x + 34 * s, y - 12 * s], [x + 34 * s, y + 12 * s]], col); circ(c, x, y, 18 * s, col); circ(c, x - 5 * s, y - 5 * s, 5 * s, "rgba(255,255,255,0.6)"); },
+    heart(c, x, y, s, col) { circ(c, x - 10 * s, y, 12 * s, col); circ(c, x + 10 * s, y, 12 * s, col); poly(c, [[x - 21 * s, y + 5 * s], [x + 21 * s, y + 5 * s], [x, y + 30 * s]], col); },
+    bat(c, x, y, s) { bat(c, x, y, s * 1.4, "#3b2d5c"); },
+    rainbow(c, x, y, s) { ["#ff5c8a", "#ff9a3c", "#ffd23f", "#7be36b", "#3fc1ff", "#b47cff"].forEach((col, i) => { c.strokeStyle = col; c.lineWidth = 7 * s; c.beginPath(); c.arc(x, y + 30 * s, (70 - i * 7) * s, Math.PI, 0); c.stroke(); }); },
+    cloud(c, x, y, s) { circ(c, x - 22 * s, y + 4 * s, 18 * s, "#ffffff"); circ(c, x, y - 6 * s, 24 * s, "#ffffff"); circ(c, x + 24 * s, y + 4 * s, 17 * s, "#ffffff"); rect(c, x - 22 * s, y + 4 * s, 46 * s, 18 * s, "#ffffff"); },
+  };
+  function hueShift(c, deg) { // turns all the colors of a picture around the color wheel
+    const a = (deg * Math.PI) / 180, co = Math.cos(a), si = Math.sin(a);
+    const m = [0.213 + co * 0.787 - si * 0.213, 0.715 - co * 0.715 - si * 0.715, 0.072 - co * 0.072 + si * 0.928,
+      0.213 - co * 0.213 + si * 0.143, 0.715 + co * 0.285 + si * 0.140, 0.072 - co * 0.072 - si * 0.283,
+      0.213 - co * 0.213 - si * 0.787, 0.715 - co * 0.715 + si * 0.715, 0.072 + co * 0.928 + si * 0.072];
+    const img = c.getImageData(0, 0, W, H), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      d[i] = m[0] * r + m[1] * g + m[2] * b; d[i + 1] = m[3] * r + m[4] * g + m[5] * b; d[i + 2] = m[6] * r + m[7] * g + m[8] * b;
+    }
+    c.putImageData(img, 0, 0);
+  }
+  window.GhostMix = function () {
+    const ids = ["toy", "garden", "candy", "attic"];
+    const r = Math.random, pickOne = (arr) => arr[Math.floor(r() * arr.length)];
+    const main = pickOne(ids);
+    const from = {};
+    SIDE_LIST.forEach((s) => { from[s] = main; });
+    const swaps = 1 + Math.floor(r() * 3); // change 1, 2 or 3 sides
+    SIDE_LIST.slice().sort(() => r() - 0.5).slice(0, swaps).forEach((s) => { from[s] = pickOne(ids.filter((id) => id !== main)); });
+    const hue = r() < 0.4 ? 40 + r() * 280 : 0; // sometimes the whole room gets new colors
+    const stickerKind = pickOne(Object.keys(STICKERS)); // the room's favorite sticker
+    const p = { name: `Mixed-up ${BASE[main].name}`, icon: "🌀", upName: BASE[from.up].upName, downName: BASE[from.down].downName };
+    SIDE_LIST.forEach((s) => {
+      const flip = r() < 0.4;
+      const stickers = [];
+      const n = Math.floor(r() * 6);
+      for (let i = 0; i < n; i++) {
+        stickers.push({ kind: r() < 0.6 ? stickerKind : pickOne(Object.keys(STICKERS)), x: 60 + r() * (W - 120), y: 50 + r() * (H - 100),
+          s: 0.7 + r() * 0.9, col: pickOne(BRIGHT) });
+      }
+      p[s] = (c) => {
+        c.save();
+        if (flip) { c.translate(W, 0); c.scale(-1, 1); }
+        BASE[from[s]][s](c);
+        c.restore();
+        if (hue) hueShift(c, hue);
+        stickers.forEach((k) => STICKERS[k.kind](c, k.x, k.y, k.s, k.col));
+      };
+    });
+    return p;
+  };
+
+  window.GhostPlaces = Object.assign({}, BASE);
 })();

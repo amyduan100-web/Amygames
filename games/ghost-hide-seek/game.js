@@ -266,7 +266,9 @@
   function bubble(text, at, secs = 2, small = false) { S.bubbles.push({ text, at, side: at.side, until: now + secs, small }); }
 
   function startRound() {
-    const place = save.place === "random" ? pick(PLACE_IDS) : save.place;
+    let place = save.place === "random" ? (Math.random() < 0.75 ? "mixed" : pick(PLACE_IDS)) : save.place;
+    if (place === "mixed") PLACES.mixed = window.GhostMix(); // a brand new mix each round
+    if (!PLACES[place]) place = "toy";
     paintPlace(place);
     const D = DIFF[save.diff];
     const again2 = $("againBtn2"); if (again2) again2.remove();
@@ -853,7 +855,7 @@
       ["seek", "🔍 Seeker<small>Find all the hiding ghosts</small>"],
     ], () => save.role, (v) => { save.role = v; });
     makeChoices($("diffChoices"), Object.entries(DIFF).map(([id, d]) => [id, `${d.e} ${d.label}<small>${d.info}</small>`]), () => save.diff, (v) => { save.diff = v; });
-    makeChoices($("placeChoices"), [...PLACE_IDS.map((id) => [id, `${PLACES[id].icon} ${PLACES[id].name}`]), ["random", "🎲 Surprise me"]],
+    makeChoices($("placeChoices"), [...PLACE_IDS.map((id) => [id, `${PLACES[id].icon} ${PLACES[id].name}`]), ["mixed", "🌀 Mixed-up room<small>Some sides swapped!</small>"], ["random", "🎲 Surprise me<small>Lots of mixed-up rooms</small>"]],
       () => save.place, (v) => { save.place = v; });
     makeChoices($("accChoices"), ACCS.map((a) => [a.id, a.e ? `${a.e} ${a.name}` : "🚫 Nothing"]), () => save.acc, (v) => { save.acc = v; });
     $("nameInput").value = save.name;

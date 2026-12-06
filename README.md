@@ -204,6 +204,7 @@ An escape room story. You and your friend Lily were exploring an old mansion whe
 - **Levels 5 to 10: the magic compass adventure.** Every room has 2 or 3 puzzles. Each puzzle gives you a thing, and the door needs **all** of them. Each level is harder than the one before.
   - Level 5 🏴‍☠️ Pirate Ship, Level 6 ❄️ Ice Castle, Level 7 🌴 Jungle Temple, Level 8 🌊 Underwater Palace, Level 9 🚀 Space Station, Level 10 🐉 Dragon's Castle.
 - **Level 11 and up: ♾️ Endless!** The levels never end. Every Endless level makes 3 brand new rooms from 18 kinds of puzzles, in a random place (pirate ship, ice castle, jungle, ocean, space, dragon castle, mansion, haunted house or wizard tower). Every level is harder than the last: bigger numbers, longer codes, more patterns, more riddles, and clues that hide better.
+- **❓ Lost & Found levels** (Level 12, 15, 18, 21... every 3rd level): no keys and no locks! Each room has a sad friend (a parrot, a penguin, a baby dragon, a ghost...) who lost something. Ask them where they think it is, search the boxes, baskets and barrels (some need more than one look!), give it back, and they open the door for you.
 - The puzzle kinds: what number comes next, picture patterns, math stories, counting, old tally writing (◎ = 5, ○ = 1), counting corners of shapes, memory, putting math blocks in order, the star map (every row and column once), the four chests (logic with guards and a lying jester 🤡), coin values, stepping stones (only even numbers...), someone who says everything backwards, secret flag codes, the magic scale, riddles, map grids (like B3) and clocks.
 - **Hard mode:** 3 wrong tries in a row and the lock **jams** for a while. Wrong answers in patterns, riddles and stepping stones send you back to the start.
 - **No countdown**, but escape a level fast to unlock the next one: **under 1 hour** for Level 1 (2 rooms), **under 1 and a half hours** for Levels 2 to 7 (3 rooms each), and **under 2 hours** for Level 8 and up (3 puzzles in every room). If you take longer, play again.
@@ -243,7 +244,7 @@ Hide and seek with cute little ghosts! Ghosts paint themselves with a paintbrush
   - 😈 Tricky: 6 ghosts that copy the background almost perfectly, with no face. 1½ minutes. A wrong tap costs 2 seconds. As hider, the seeker is fast and smart.
   - 💀 Super hard: 6 ghosts that copy the background perfectly, with no face. 1 minute 40 seconds. A wrong tap costs 3 seconds. As hider, the seeker is the fastest and smartest. Even a perfectly painted ghost only wins sometimes!
   - When ghosts giggle, they wiggle and their outline **shimmers**. That is the best clue on the hard levels.
-- **4 places**: 🧸 Toy Room, 🌷 Garden, 🍭 Candy Land and 🕸️ Spooky Attic, or 🎲 Surprise me. The pictures of the rooms are in `games/ghost-hide-seek/places.js`.
+- **Places**: 🧸 Toy Room, 🌷 Garden, 🍭 Candy Land and 🕸️ Spooky Attic. 🌀 **Mixed-up room** is one of them with a few sides swapped for other places (like a candy sky over the toy room), plus flipped walls, new colors and random stickers (stars, balloons, rainbows, candies...), so there are almost unlimited mixed-up rooms. 🎲 **Surprise me** gives lots of mixed-up rooms too.
 - After a round, press 👀 **Look around** to see where everyone was hiding. Your wins as hider and seeker are saved.
 
 ## Emojis
