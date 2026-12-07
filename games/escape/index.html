@@ -101,6 +101,14 @@
     .big-btn.quiet { background: #ebe4d6; color: var(--panel-ink); }
     .note { color: var(--muted-ink); font-weight: 700; min-height: 1.3em; }
     .clue { display: inline-block; background: #fff1c9; border: 2px dashed #c9a75a; border-radius: 10px; padding: 8px 14px; font-size: 1.4rem; font-weight: 900; margin: 6px 0; letter-spacing: 3px; }
+    /* Talking bubbles (Lost & Found: asking a friend for help) */
+    .chat { display: flex; flex-direction: column; gap: 10px; margin: 4px auto; max-width: 420px; text-align: left; }
+    .bubble { position: relative; padding: 10px 14px; border-radius: 18px; font-weight: 700; line-height: 1.35; max-width: 80%; opacity: 0; animation: popIn 0.35s ease-out forwards; }
+    .bubble.me { align-self: flex-end; background: #5aa9ff; color: #fff; border-bottom-right-radius: 4px; }
+    .bubble.them { align-self: flex-start; background: #fff; color: #2a1f3d; border: 2px solid #d8cfe8; border-bottom-left-radius: 4px; animation-delay: 1s; }
+    .bubble .who { font-size: 1.4rem; margin-right: 6px; vertical-align: middle; }
+    .chat .after { opacity: 0; animation: popIn 0.35s ease-out 1.8s forwards; text-align: center; margin-top: 4px; }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.6) translateY(8px); } to { opacity: 1; transform: none; } }
     .puzzle { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
     .puzzle button { min-width: 52px; min-height: 52px; border-radius: 12px; border: 3px solid #d8cfb5; background: #fff; font-size: 26px; font-weight: 900; }
     .puzzle button:hover { border-color: var(--accent); }

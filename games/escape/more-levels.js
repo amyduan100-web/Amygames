@@ -974,15 +974,15 @@ window.EscapeMoreLevels = function (A) {
           }));
         }
         // After you give it back, you can ask: "Do you know how to open the door?"
-        const askButton = (box) => pad(box, ["🙋 Do you know how to open the door?"], () => {
-          setFlag(pre(k) + "done"); sound("ding");
-          if (a.help === "key") {
-            give("friendkey");
-            look(`${h.icon}🗝️`, `${Name} has the key!`, `"The door? Oh! I have the key! Here you go!"<br><br>You got the <b>🗝️ friend's key</b>! Hold it and click the door.`);
-          } else {
-            sound("creak");
-            look(`${h.icon}🚪✨`, `${Name} helps you!`, `"Yes! I know the secret way!" ${Name} wiggles the lock and... CLICK! The door is open! 🚪✨`);
-          }
+        const askButton = (box) => pad(box, ["🙋 Ask: Do you know how to open the door?"], () => {
+          setFlag(pre(k) + "done");
+          const key = a.help === "key";
+          if (key) give("friendkey");
+          const chat = `<span class="chat"><span class="bubble me">🙋 Do you know how to open the door?</span>` +
+            `<span class="bubble them"><span class="who">${h.icon}</span>${key ? "Oh, I have the key! Here you go!" : "Oh, I know it! Watch this!"}</span>` +
+            `<span class="after">${key ? `You got the <b>🗝️ friend's key</b>! Hold it and click the door.` : `${Name} wiggles the lock and... CLICK! The door is open! 🚪✨`}</span></span>`;
+          look(`🙋💬${h.icon}`, `You ask ${h.name}...`, chat);
+          setTimeout(() => sound(key ? "ding" : "creak"), 1800);
         });
         things.push({
           id: pre(k) + "helper", icon: h.icon, label: h.name.replace(/^the /, "").replace(/^./, (c) => c.toUpperCase()), size: 56,
