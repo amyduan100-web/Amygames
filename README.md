@@ -247,6 +247,31 @@ Hide and seek with cute little ghosts! Ghosts paint themselves with a paintbrush
 - **Places**: 🧸 Toy Room, 🌷 Garden, 🍭 Candy Land and 🕸️ Spooky Attic. 🌀 **Mixed-up room** is one of them with a few sides swapped for other places (like a candy sky over the toy room), plus flipped walls, new colors and random stickers (stars, balloons, rainbows, candies...), so there are almost unlimited mixed-up rooms. 🎲 **Surprise me** gives lots of mixed-up rooms too.
 - After a round, press 👀 **Look around** to see where everyone was hiding. Your wins as hider and seeker are saved.
 
+### New Planet 🚀🪐
+Oh no! The Sun exploded, and Earth can't be our home anymore. Everyone got onto the big spaceship just in time. You're the captain: find a new planet, land, and start a new, peaceful life!
+
+- **🗺️ The star map**: click a star, then 🚀 fly there. Flying uses ⛽ fuel, and every day in space uses 🫁 oxygen and 🍞 food. The green circle shows how far your fuel can take you. Out of fuel? ⛵ Drift slowly with the solar sails.
+- **🪐 Planets**: click your star to see its planets.
+  - 🛰️ **Scan** a planet to see its air, weather, water, life (alien plants, friendly aliens or grumpy aliens) and how wild its disasters are. The ⭐ stars show how nice it would be to live there.
+  - 🧺 **Gather**: 🌫️ gas giants give fuel, 🧊 ice gives oxygen, green and blue planets give food, and rocky planets have metal to fix the ship.
+  - Kinds of planets: 🌍 green & blue, 🌊 ocean, 🍄 jungle, 💎 crystal, 🧊 ice, 🏜️ desert, 🪨 rocky, 🌋 lava and 🌫️ gas giants. The best ones are far, far away!
+- **Space surprises**: ☄️ asteroid fields (zap the rocks!), 🌞 solar flares, 🛸 friendly aliens with presents, a 👾 lost little alien (help it and it tells you where a beautiful planet is), 🛰️ space junk, 🐋 a space whale, 💨 oxygen leaks, 🌀 wormholes and 🤑 space traders. If you run out of air or food, everyone goes into the sleep pods and friendly aliens help you.
+- **🛬 Land** and give your new planet a name. You land in a random place, and every square of the ground is a real place: 🌱 soft ground, 🪨 hard rock (like cement), 🏜️ sand, 🧊 ice, 🌊 water (lakes, rivers, and ocean planets that are almost all water!), ⛰️ mountains, 🌿 alien plants and 🔥 lava.
+  - 🌾 Farms and 🌳 trees only grow on soft ground. 🪴 Greenhouses grow food anywhere.
+  - You can't build on water, except 🚰 pumps. Build a 🛟 floating platform first, then build on top of it.
+  - ⛏️ Dig a mountain flat first (you get metal!), or put a mine right on it. 🪓 Clear alien plants to make soft ground. Nothing can go on lava.
+- **Build your town**: click a square to see what it is and what can go there.
+  - 🛣️ **Streets**: people walk on roads, like in Richest! Streets go through the middle of a square, and buildings sit on the sides, so a street square can have 2 buildings, one on each side (click the square and pick a side). Build streets from your 🚀 ship to 🏠 houses, 🎡 parks, 🏫 schools and the 🏥 hospital. Without a street, nobody can get there, so it doesn't work (🚧). A road on water is a bridge. Little people 🚶 walk around on your streets.
+  - 🏠 houses, 🌾 farms, 🌳 oxygen trees, 🪴 greenhouses, 🫧 air makers, 🚰 water pumps (double on 🌊 water or 🧊 ice), 🔆 solar panels for ⚡ power, ⛏️ mines for 🧱 metal (double on a ⛰️ mountain), 🔥 heaters, ❄️ coolers, 🛡️ shield towers, 🏥 hospital, 🎡 park, 🏫 school and 📡 radio tower.
+  - Every day people need 🫁 air (not on planets with good air!), 🍞 food and 💧 water. Happy people have 👶 babies. If you run out, some people rest in the 😴 sleep pods until things get better.
+- **Disasters**: 🌪️ storms, 🌍 earthquakes, 🌋 volcanoes, ☄️ meteor showers (zap them!), ☀️ the sun getting too hot, 🥶 big freezes, 🤧 space sniffles and 💨 air leaks (click fast to fix!). 🛡️ Shields keep buildings safe, and you can 🔧 fix broken ones.
+- **👽 Aliens**: say hello or share food and they become your friends. They build a 🛸 house next to your town, bring presents, and trade with you. Grumpy aliens like food!
+  - **💬 Talk** with your alien friend (they have a name, like Zibbo or Glorp): ask how they are, what their planet is like, what they eat, for a joke 😂, to play a game 🎮, or for help 🎁. The more you talk, the more 💚 friendship hearts you get, and the bigger their help.
+- **📡 Radio tower**: call your alien friends, your other towns (hear how they are doing and send a 🚀📦 supply rocket with food, air, water or metal), or the space traders.
+- **🔭 More homes**: when a town has 100 people or more, click the 🚀 ship and send 40 explorers (or half the town) to look for another planet. It costs 🧱 30 metal for fuel, and the ship takes some food and air for the trip. Some people always have to stay, because you can't send just one person to a whole planet! Start a new town somewhere else, then fly back to a 🏠 star to visit your other towns. Towns wait for you while you're away. Without the ship, a town loses its 60 ship beds, so build houses first.
+- **💚 Very good planets** (⭐⭐⭐⭐⭐, green - **🎯 Goals**:  blue like Earth) are calm and have very few disasters.
+- **🎯 Goals**: enough air, food and water, a bed for everyone, get through 3 disasters, make alien friends, grow to 200 people, and a super happy town. Then you have a peaceful new home! 🏆
+
 ## Emojis
 All the games show the same emoji pictures on every computer, iPad and phone. They come from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). The good witch has her own picture (`assets/witch.svg`), based on Twemoji, with long brown hair and a blue headband. The code that does this is in `js/emoji.js`.
 
