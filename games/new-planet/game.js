@@ -304,6 +304,7 @@
         else h += `<button type="button" class="act" disabled>🧺 Gather<small>${g.text}</small></button>`;
         const town = townHere();
         if (town) h += `<button type="button" class="act green" data-act="gohome">🏠 Go home to ${town.name}<small>Your town is here! Bring the ${sh.people} explorers home.</small></button>`;
+        else if (p.kind !== "gas" && S.towns && S.towns.length && sh.people < 40) h += `<button type="button" class="act" disabled>🛬 Land and live here<small>You're only visiting! To start a new town you need 40 explorers from a town with 100 people.</small></button>`;
         else if (p.kind !== "gas") h += `<button type="button" class="act green" data-act="land">🛬 Land and live here!<small>Start a new ${S.towns && S.towns.length ? "town" : "life"} on ${p.name}</small></button>`;
         if (p.scanned && score(p) >= 5) h += `<p>💚 A planet this good is like Earth: very few disasters!</p>`;
         h += `<button type="button" class="act quiet" data-act="unplanet">← All planets</button>`;
@@ -436,13 +437,14 @@
     if (t.event) t.event = null;
     S.colony = t; S.phase = "colony";
     sound("ding"); save(); render();
-    popup({ art: "🏠🚀🎉", title: `Welcome home to ${t.name}!`, html: `<p>The ship lands back on its 🛬 landing pad. Everyone runs out to hug the ${came} explorers! 🤗</p><p>They bring back the food and air that was left on the ship.</p>` });
+    popup({ art: "🏠🚀🎉", title: `Welcome home to ${t.name}!`, html: `<p>The ship lands on the 🛬 landing pad. ${came ? `Everyone runs out to hug the ${came} explorers! 🤗` : "Everyone runs out and waves: \"Welcome, Captain!\" 👋"}</p><p>They bring back the food and air that was left on the ship.</p>` });
   }
   function exploreAsk() {
     const c = C();
     const can = c.people >= 100;
     const half = Math.floor(c.people / 2);
-    if (!can) {
+    const towns = (S.towns || []).length;
+    if (!can && !towns) {
       popup({ art: "🚀🤔", title: "Not enough people", html: `<p>You need at least <b>100 people</b> in ${c.name} to go look for another home. Some people have to stay here, and you can't send just one person to a whole planet! 😄</p><p>You have ${c.people} now. Make your town happy so more babies are born 👶.</p>` });
       return;
     }
@@ -463,8 +465,19 @@
       S.ship = { fuel: 80, oxygen: air, food, hull: 100, probes: Math.max(S.ship.probes || 0, 3), people: n };
       S.phase = "space"; S.at = c.star; S.view = "system"; S.selPlanet = null; S.sel = null;
       sound("whoosh"); save(); render();
-      say(`🚀 Blast off! ${n} explorers are looking for a new home. ${c.name} waits for you. 🏠`);
+      say(n ? `🚀 Blast off! ${n} explorers are looking for a new home. ${c.name} waits for you. 🏠` : `🚀 Blast off! You're going to visit your other town${towns > 1 ? "s" : ""}. Fly to a 🏠 star! ${c.name} waits for you.`);
     };
+    const visitBtn = { label: `🏠 Just visit my other town${towns > 1 ? "s" : ""}<small>Only the pilot goes. You can't start a new town.</small>`, disabled: c.res.mat < 30 || !towns, fn: () => go(0) };
+    if (!can) {
+      popup({
+        art: "🚀🏠", title: "Visit your other towns?",
+        html: `<p>You need <b>100 people</b> to send explorers to live on a new planet (you have ${c.people}). But you can still fly the ship to <b>visit</b> your other towns!</p>` +
+          `<ul><li>The ship needs <b>🧱 30 metal</b> for fuel. ${c.res.mat < 30 ? "<b style='color:#c9473f'>You don't have enough!</b>" : ""}</li>` +
+          `<li>⚠️ Without the ship, ${c.name} loses its 60 ship beds while you're gone.</li></ul>`,
+        buttons: [Object.assign(visitBtn, { cls: "green" }), { label: "Stay home", cls: "quiet" }],
+      });
+      return;
+    }
     popup({
       art: "🚀🔭", title: "Look for another home?",
       html: `<p>Some people can fly the spaceship to look for another planet and start a new town there! The others stay in <b>${c.name}</b> and wait.</p>` +
@@ -475,12 +488,14 @@
       buttons: [
         { label: `🚀 Send 40 explorers`, cls: "green", disabled: c.res.mat < 30, fn: () => go(40) },
         { label: `🚀 Send half (${half} explorers)`, disabled: c.res.mat < 30 || half <= 40, fn: () => go(half) },
+        ...(towns ? [visitBtn] : []),
         { label: "Stay home", cls: "quiet" },
       ],
     });
   }
 
   function landAsk() {
+    if (S.towns && S.towns.length && S.ship.people < 40) return; // only visiting
     const p = here().planets[S.selPlanet];
     const sc = score(p);
     const warn = !p.scanned ? "<p>⚠️ You didn't scan it yet, so you don't know what it's like down there!</p>"
@@ -1176,7 +1191,7 @@
       if (!m.treesOk && count("trees")) h += `<p>🌳 It's too ${m.temp >= 4 ? "hot" : "cold"} for the oxygen trees to grow.</p>`;
       h += `<p>👆 Click a square to see what it is and what you can build there.</p>`;
       h += `<p style="font-size:13px">🟩 soft ground · ⬜ hard rock · 🟨 sand · 🌊 water · ⛰️ mountain · ${terIcon("forest", P.kind)} alien plants${P.kind === "ice" ? " · 🧊 ice" : ""}${P.kind === "lava" ? " · 🔥 lava" : ""}</p>`;
-      if (c.tiles.some((t) => t.b === "ship")) h += `<button type="button" class="act" data-act="explore">🔭 Look for another home<small>${c.people >= 100 ? "Send explorers to find another planet" : `Needs 100 people (you have ${c.people})`}</small></button>`;
+      if (c.tiles.some((t) => t.b === "ship")) h += `<button type="button" class="act" data-act="explore">🔭 Look for another home<small>${c.people >= 100 ? "Send explorers to find another planet" : S.towns && S.towns.length ? `Visit your other towns (a new home needs 100 people)` : `Needs 100 people (you have ${c.people})`}</small></button>`;
       if (count("radio")) h += `<button type="button" class="act" data-act="radio">📡 Call on the radio<small>${c.friends ? "Alien friends, " : ""}${S.towns && S.towns.length ? "your other towns, " : ""}space traders${c.friends || c.met ? "" : "... or maybe someone else is out there!"}</small></button>`;
       h += `<div class="goals"><b>🎯 Goals</b>${GOALS.map((g) => `<div class="${c.goals[g.id] ? "done" : ""}">${c.goals[g.id] ? "✅" : "⬜"} ${g.text}</div>`).join("")}</div>`;
     } else {
@@ -1212,7 +1227,7 @@
       } else if (t.b === "ship") {
         h += `<h2>🚀 Your spaceship</h2><p>It brought everyone here safely! It has beds for 60 people, and sleep pods for people who need a rest.</p>`;
         if (c.leak && c.leak.i === c.sel) h += `<button type="button" class="act green" data-act="fixleak">🔧 Fix the leak!</button>`;
-        h += `<button type="button" class="act" data-act="explore">🔭 Look for another home<small>${c.people >= 100 ? "Send explorers to find another planet" : `Needs 100 people (you have ${c.people})`}</small></button>`;
+        h += `<button type="button" class="act" data-act="explore">🔭 Look for another home<small>${c.people >= 100 ? "Send explorers to find another planet" : S.towns && S.towns.length ? `Visit your other towns (a new home needs 100 people)` : `Needs 100 people (you have ${c.people})`}</small></button>`;
       } else if (t.b === "pad") {
         h += `<h2>🛬 Landing pad</h2><p>The 🚀 ship is out exploring space! Fly it back here to visit.</p>`;
       } else if (t.b === "alien") {
