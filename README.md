@@ -272,6 +272,30 @@ Oh no! The Sun exploded, and Earth can't be our home anymore. Everyone got onto 
 - **💚 Very good planets** (⭐⭐⭐⭐⭐, green & blue like Earth) are calm and have very few disasters.
 - **🎯 Goals**: enough air, food and water, a bed for everyone, get through 3 disasters, make alien friends, grow to 200 people, and a super happy town. Then you have a peaceful new home! 🏆
 
+### Deep Sea 🤿🐙
+You are a diver! 🏊 Swim with your scuba tank, meet real sea animals, learn about them, and see how deep you can go. Divers can only go about 40 m deep, so for deeper dives, get into your little yellow 🚢 submarine, parked next to your boat. Press E (or the 🏊 button) to get out and swim anywhere higher than 40 m. Your sub stays parked right there until you swim back and get in again.
+
+- **Swim**: click in the water (or use the arrow keys / WASD). Bubbles come out behind you as you swim. Your 🫧 air lasts 2½ minutes to start (buy bigger tanks for longer dives), and you get a warning when your air or health is low. The deeper you go, the darker it gets, and you pass through the real ocean zones: ☀️ Sunlight (0–200 m), 🌆 Twilight (200–1,000 m), 🌑 Midnight (1,000–4,000 m), the Abyss (4,000–6,000 m) and the Trench (down to 11,000 m). Some deep animals glow in the dark!
+- **Click an animal** to read a real paragraph all about it, with a **real photo** from Wikipedia: where it lives, how deep, what it eats, how it protects itself, and cool facts. Every animal you click goes into your 📖 **Sea Book** (+$10 for science). Animals you haven't found yet stay ❓ locked in the book.
+- **💡 Did you know?** A real ocean fact at the top changes every few seconds.
+- **🎒 Hotbar** (like Minecraft): 🔍 Look, 👊 Fist, 💫 Dizzy Gun, ⚡ Zap Gun, ✋ Grab, 🕸️ Net, 🍤 Food and 🎣 Rod. Pick a slot (or press 1–8), then click an animal to use it.
+- **🐙 Animals fight back!** Octopuses and giant squid squirt ink all over your screen (rub it off with your mouse or finger!), vampire squid squirt glowing blue goo, sea cucumbers shoot sticky threads, pufferfish puff up into spiky balls (punching them hurts!), and blue tangs and lionfish have sharp spines.
+- **🏖️ Land**: every place has land next to the water (a sandy island, a rocky beach, the rainforest, the sea ice...) with a dock. Swim up next to it and **go on land** to learn about the land and 🎣 **fish** from the dock: throw your line, wait, and click fast when the float shakes!
+- **🗺️ Little map** in the corner: you're the yellow dot, dangerous animals are red, protected animals are green, and your animal friends are gold.
+- The bars at the top say what they are: 💰 Money, 🫧 Air, ❤️ Sub health, 📏 Depth, 🎒 Fish tank, and 🚁 Big catches at the boat.
+- **🍤 Feed** an animal a few times and it becomes your **friend**. Give it a name! Friends don't follow you around: they keep living where they live, and when they see you, they swim over, give you a little nudge, swim around you to say hi 👋, and then swim off again.
+- **Click an animal** and big buttons tell you what to do: **1️⃣ 🎯 Hunt it** (make it dizzy), **2️⃣ 🤲 Catch it** (sometimes you miss, so try again!), or **🍤 Feed it**.
+- **Make it dizzy 💫**: punch it with your 👊 fist (free, but you have to be really close), or buy a 💫 Dizzy Gun or a stronger ⚡ Zap Gun. Big animals need more hits.
+  - 🎒 Small dizzy animals go into your **tank** (your backpack). It fills up, so buy a bigger one!
+  - 🕸️ Big dizzy animals go into a **net**, and a 🚁 **helicopter** pulls them up to your boat.
+  - Not dizzy? It swims away, and some get angry and bite!
+- **🛡️ Protected animals** (dolphins, whales, sea turtles, seals, otters, walruses, narwhals...) can't be hunted. You can still feed them and make them your friends.
+- **⚠️ Danger**: sharks, moray eels, caimans, anacondas, piranhas and giant squid **bite**, electric eels **zap**, and jellyfish and lionfish **sting**.
+- **🫧 Air**: watch your air and come up to the top before it runs out. If air or your ❤️ sub runs out, an 🎈 emergency balloon floats you up, but the animals in your tank swim away.
+- **🏖️ The deck** (swim up next to the dock): sell your animals, 🔧 fix your sub, 🩹 rest to heal, 🎣 fish, and buy nets, fish food, guns, and upgrades (a stronger hull to go deeper, more air, a bigger tank, brighter lights, a faster motor).
+- **🦀 Dig for crabs** on the deck! Every place has its own deck with its own things on top (palm trees, sea lions, a jungle hut, polar bears...). Click the sand to dig with your shovel. See the little holes? Real animals live in burrows under them: ghost crabs, soldier crabs, mole crabs, fiddler crabs, little lobster-looking mud lobsters and ghost shrimp, pipi and Pismo clams, strawberry hermit crabs, and the giant coconut crab (protected!). When you dig close, they run away deeper, so watch for wiggling sand and keep digging your tunnel. When one pops out, click it fast to grab it! In the Arctic you dig in the tundra soil for lemmings and Arctic ground squirrels, but under it is permafrost, frozen solid all year, so you can't dig there!
+- **✈️ Fly** to 5 places: 🏝️ Coral Reef (Australia), 🌿 Kelp Forest (California), 🏞️ Amazon River (fresh water!), 🧊 Arctic Ocean, and the 🌊 Deep Pacific with the Mariana Trench. Each has its own animals: 53 in all, including a real sea snake on the reef!
+
 ## Emojis
 All the games show the same emoji pictures on every computer, iPad and phone. They come from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). The good witch has her own picture (`assets/witch.svg`), based on Twemoji, with long brown hair and a blue headband. The code that does this is in `js/emoji.js`.
 
