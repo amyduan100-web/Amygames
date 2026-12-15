@@ -13,7 +13,7 @@ A thunderstorm broke the good witch's wand and broom. She fell onto a monster is
 - **Change spell**: number keys 1–9, 0 and -, or Q / E, the mouse wheel, or the buttons at the bottom of the screen.
 - **Magic shots**: you have 💫 30, and every spell you cast uses one. When they run out, click the witch (or press **R**). She asks "What spell do you want to do?" Pick one and enter its password from memory to get 30 shots again. If you forget, there's a "Peek in notebook 📓" button.
 - **H**: drink a 🧪 potion.
-- **B**: eat 🍞 bread. The witch gets hungry (watch the 🍞 bar at the top). If it runs out, she loses a heart every 15 seconds until she eats!
+- **B**: eat 🍞 bread to get back 1 ❤️ heart. (There's no hunger bar, so you never have to eat. Bread is like a little potion!)
 - **P**: pause.
 - The 📜 mission line in the top-left corner always says what to do next.
 

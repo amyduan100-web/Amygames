@@ -240,9 +240,8 @@
   let state = "start"; // start | story | play | paused | menu | over | won
   let witch, shots, monsters, particles, pickups, meteors, nodes;
   let day = 1, clock = 0, coins = 0, potions = 0, hasWand = false, hasShield = false;
-  // The witch has to eat! food goes from 100 (full) to 0 (starving) in about 5 minutes
-  const FOOD_SECS = 300;
-  let food = 100, bread = 2, hungryWarned = false, starveT = 0;
+  // Bread: eat it (B) to get 1 heart back
+  let bread = 2;
   let current = "fire", learned = new Set(["fire"]), done = new Set(), cool = {};
   let missions = {};
   let ammo = MAX_AMMO;
@@ -271,7 +270,7 @@
     try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 4 ? s : null; } catch (e) { return null; }
   }
   function writeSave() {
-    const data = { v: 4, day, coins, potions, hasWand, hasShield, maxHearts: witch.maxHearts, learned: [...learned], done: [...done], missions, ammo, food, bread };
+    const data = { v: 4, day, coins, potions, hasWand, hasShield, maxHearts: witch.maxHearts, learned: [...learned], done: [...done], missions, ammo, bread };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { /* storage blocked */ }
   }
   function clearSave() {
@@ -488,10 +487,7 @@
     learned = new Set(save ? save.learned : ["fire"]);
     done = new Set(save ? save.done : []);
     ammo = save && typeof save.ammo === "number" ? save.ammo : MAX_AMMO;
-    food = save && typeof save.food === "number" ? save.food : 100;
     bread = save && typeof save.bread === "number" ? save.bread : 2;
-    hungryWarned = false;
-    starveT = 0;
     missions = freshMissions();
     if (save && save.missions) for (const id in missions) if (save.missions[id]) missions[id] = save.missions[id];
     cool = {};
@@ -729,11 +725,11 @@
 
   function eatBread() {
     if (bread <= 0) { banner = { text: "🍞 No bread! Trade for some at the village shop.", t: 3 }; return false; }
-    if (food >= 95) { banner = { text: "😋 You're full! Save your bread for later.", t: 2.5 }; return false; }
+    if (witch.hearts >= witch.maxHearts) { banner = { text: "😋 Your hearts are full! Save your bread for later.", t: 2.5 }; return false; }
     bread--;
-    food = Math.min(100, food + 50);
+    witch.hearts = Math.min(witch.maxHearts, witch.hearts + 1);
     puff(witch.x, witch.y, "#f2c27b", 12);
-    banner = { text: Math.random() < 0.5 ? "🍞 Munch munch! Yummy bread!" : "🍞 Mmm, warm bread! Your tummy is happy.", t: 2 };
+    banner = { text: Math.random() < 0.5 ? "🍞 Munch munch! Yummy bread! +1 ❤️" : "🍞 Mmm, warm bread! +1 ❤️", t: 2 };
     updateHud();
     return true;
   }
@@ -850,26 +846,6 @@
       banner = { text: isHome() ? "🌙 Night is coming! Go home to sleep." : "🌙 Night is coming! Fly home to sleep.", t: 4 };
     }
     if (clock >= DAY_LEN + NIGHT_LEN) morning();
-
-    // Hunger: the witch has to eat bread, or she starts losing hearts
-    food = Math.max(0, food - dt * (100 / FOOD_SECS));
-    if (food > 40) hungryWarned = false;
-    if (food <= 25 && !hungryWarned) {
-      hungryWarned = true;
-      banner = { text: bread > 0 ? "🍞 Your tummy is rumbling! Press B (or the 🍞 button) to eat bread." : "🍞 Your tummy is rumbling! Trade for bread at the village shop.", t: 4.5 };
-    }
-    if (food <= 0) {
-      starveT += dt;
-      if (starveT >= 15) {
-        starveT = 0;
-        witch.hearts--;
-        witch.hurt = 0.5;
-        puff(witch.x, witch.y, "#ffb347", 10);
-        banner = { text: bread > 0 ? "😫 So hungry! You lost a heart. Press B to eat!" : "😫 So hungry! You lost a heart. Get bread at the village shop!", t: 3.5 };
-        updateHud();
-        if (witch.hearts <= 0) { witch.hearts = 0; updateHud(); gameOver(); return; }
-      }
-    } else starveT = 0;
 
     // Wandering monsters
     const wanderers = monsters.filter((m) => !m.resident).length;
@@ -1724,9 +1700,6 @@
     setText("hearts", "❤️".repeat(h) + "🖤".repeat(Math.max(0, witch.maxHearts - h)));
     setText("coins", coins);
     setText("bread", bread);
-    $("foodBar").style.width = `${food}%`;
-    $("foodBar").style.background = food > 50 ? "#4cc38a" : food > 25 ? "#ffd257" : "#ff6b6b";
-    $("food").classList.toggle("low", food <= 25);
     setText("ammo", `💫 ${ammo}/${MAX_AMMO}`);
     $("ammo").className = ammo <= 0 ? "empty" : ammo <= 5 ? "low" : "";
     $("potions").textContent = potions;
@@ -1839,7 +1812,6 @@
       note = "Monsters banged on the door all night... A shield crystal would help you sleep better. Game saved.";
     }
     witch.hearts = witch.maxHearts;
-    food = Math.max(15, food - 20); // you wake up a little hungry
     for (const k in cool) cool[k] = 0;
     morning(`☀️ Good morning! Day ${day + 1}`);
     writeSave();
@@ -1857,7 +1829,7 @@
   // Trades with the villagers. "Powers" are your 💫 magic shots.
   const TRADES = [
     { icon: "🍞", name: "💰 5 coins → 🍞 1 bread", desc: "The baker gives you warm bread for your coins.",
-      can: () => coins >= 5, act: () => { coins -= 5; bread++; return "🍞 Fresh bread! Eat it with B when you're hungry."; } },
+      can: () => coins >= 5, act: () => { coins -= 5; bread++; return "🍞 Fresh bread! Eat it with B to get +1 ❤️."; } },
     { icon: "💫", name: "💫 10 magic shots → 🍞 1 bread", desc: "The baker's oven needs magic fire! Trade some of your power.",
       can: () => ammo >= 10, act: () => { ammo -= 10; bread++; return "💫🔥 You light the oven with magic. The baker gives you bread! 🍞"; } },
     { icon: "💰", name: "💫 10 magic shots → 💰 8 coins", desc: "A villager wants magic to light their lamps.",

@@ -4,6 +4,9 @@
 (function () {
   "use strict";
   const NEWS = [
+    { n: 3, date: "December 2026", icon: "🧙‍♀️🍞", title: "Good Witch: bread heals you!",
+      text: "No more hunger bar! The good witch never gets hungry now. Eat a bread (press B) to get back 1 heart ❤️.",
+      link: "games/good-witch/index.html", play: "Play Good Witch" },
     { n: 2, date: "December 2026", icon: "⚓🪙", title: "Sunken treasure in Deep Sea!",
       text: "Every place in Deep Sea now has a real shipwreck! Swim over gold coins, find gems, rings and old jars, and open the treasure chest to find a golden crown.",
       link: "games/deep-sea/index.html", play: "Find the treasure" },
