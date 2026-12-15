@@ -294,6 +294,7 @@ You are a diver! 🏊 Swim with your scuba tank, meet real sea animals, learn ab
 - **🫧 Air**: watch your air and come up to the top before it runs out. If air or your ❤️ sub runs out, an 🎈 emergency balloon floats you up, but the animals in your tank swim away.
 - **🏖️ The deck** (swim up next to the dock): sell your animals, 🔧 fix your sub, 🩹 rest to heal, 🎣 fish, and buy nets, fish food, guns, and upgrades (a stronger hull to go deeper, more air, a bigger tank, brighter lights, a faster motor).
 - **🦀 Dig for crabs** on the deck! Every place has its own deck with its own things on top (palm trees, sea lions, a jungle hut, polar bears...). Click the sand to dig with your shovel. See the little holes? Real animals live in burrows under them: ghost crabs, soldier crabs, mole crabs, fiddler crabs, little lobster-looking mud lobsters and ghost shrimp, pipi and Pismo clams, strawberry hermit crabs, and the giant coconut crab (protected!). When you dig close, they run away deeper, so watch for wiggling sand and keep digging your tunnel. When one pops out, click it fast to grab it! In the Arctic you dig in the tundra soil for lemmings and Arctic ground squirrels, but under it is permafrost, frozen solid all year, so you can't dig there!
+- **⚓ Sunken treasure!** Every place has a real shipwreck (SS Yongala, Winfield Scott, an Amazon riverboat, HMS Terror, and SMS Cormoran with Tokai Maru near Guam), shown as a gold square on the map. Swim over gold coins 🪙 to pick them up, find compasses, old jars, rings and gems (the best ones are deep on the sea floor), and open the treasure chest for a golden crown 👑. Sell treasure at the boat.
 - **✈️ Fly** to 5 places: 🏝️ Coral Reef (Australia), 🌿 Kelp Forest (California), 🏞️ Amazon River (fresh water!), 🧊 Arctic Ocean, and the 🌊 Deep Pacific with the Mariana Trench. Each has its own animals: 53 in all, including a real sea snake on the reef!
 
 ## Emojis
@@ -305,3 +306,4 @@ Open `index.html` in a web browser. You don't need to install anything.
 ## Adding a new game
 1. Make a new folder `games/<game-name>/` with its own `index.html`.
 2. Add a new card for it in the root `index.html`.
+3. Add it to the top of the list in `js/news.js` (with the next number), so visitors see it in the "What's new?" pop-up. Do this for big updates to a game too!

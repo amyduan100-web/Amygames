@@ -99,3 +99,78 @@ a { color: var(--accent); }
 .btn[aria-disabled="true"] { background: var(--muted); cursor: default; }
 
 .site-footer { text-align: center; color: var(--muted); padding: 0 16px 32px; font-size: 0.9rem; }
+
+/* "What's new?" */
+.news-btn {
+  margin-top: 14px;
+  background: var(--surface);
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+}
+.news-btn.has-new::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+.news-back {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(20, 10, 40, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.news-back[hidden] { display: none; }
+.news {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  width: min(520px, 100%);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 22px;
+  text-align: center;
+  animation: news-pop 0.35s ease-out;
+}
+@keyframes news-pop { from { transform: scale(0.8); opacity: 0; } }
+.news h2 { margin: 0 0 12px; font-size: 1.6rem; }
+.news-item {
+  display: flex;
+  gap: 14px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.news-item.fresh { border-color: var(--accent-2); }
+.news-icon { font-size: 38px; line-height: 1; white-space: nowrap; }
+.news-item h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.news-item p { margin: 0 0 8px; color: var(--muted); }
+.news-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 !important; }
+.news-foot .btn { padding: 6px 14px; font-size: 0.9rem; }
+.news-foot span { font-size: 0.85rem; }
+.news-tag {
+  background: var(--accent-2);
+  color: #fff;
+  font-size: 0.7rem;
+  border-radius: 6px;
+  padding: 1px 6px;
+  vertical-align: middle;
+}
+@media (max-width: 420px) {
+  .news-item { flex-direction: column; gap: 6px; }
+}

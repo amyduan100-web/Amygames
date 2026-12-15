@@ -1,0 +1,57 @@
+// "What's new?" pop-up on the home page.
+// When something new comes out, add it to the TOP of this list with the next number.
+// Anyone who hasn't seen it yet gets a pop-up the next time they visit.
+(function () {
+  "use strict";
+  const NEWS = [
+    { n: 2, date: "December 2026", icon: "⚓🪙", title: "Sunken treasure in Deep Sea!",
+      text: "Every place in Deep Sea now has a real shipwreck! Swim over gold coins, find gems, rings and old jars, and open the treasure chest to find a golden crown.",
+      link: "games/deep-sea/index.html", play: "Find the treasure" },
+    { n: 1, date: "December 2026", icon: "🤿🐙", title: "New game: Deep Sea!",
+      text: "Dive under the sea, catch fish and sell them! Explore 5 real places, learn about real sea animals, make animal friends and dig for crabs on the beach.",
+      link: "games/deep-sea/index.html", play: "Play Deep Sea" },
+  ];
+  const KEY = "amygames.newsSeen";
+  let seen = 0;
+  try { seen = +localStorage.getItem(KEY) || 0; } catch (e) { /* ok */ }
+  const newest = NEWS[0].n;
+
+  const box = document.createElement("div");
+  box.className = "news-back";
+  box.hidden = true;
+  box.innerHTML = `<div class="news" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+    <h2 id="newsTitle">✨ What's new?</h2><div class="news-list"></div>
+    <button type="button" class="btn news-ok">Got it!</button></div>`;
+  document.body.appendChild(box);
+  const list = box.querySelector(".news-list");
+
+  function show(all) {
+    const items = all ? NEWS : NEWS.filter((x) => x.n > seen).slice(0, 3);
+    list.innerHTML = items.map((x) => `<article class="news-item${x.n > seen ? " fresh" : ""}">
+      <div class="news-icon">${x.icon}</div><div><h3>${x.title}${x.n > seen ? ' <span class="news-tag">NEW</span>' : ""}</h3>
+      <p>${x.text}</p><p class="news-foot"><a class="btn" href="${x.link}">${x.play}</a> <span>${x.date}</span></p></div></article>`).join("");
+    box.hidden = false;
+    box.querySelector(".news-ok").focus();
+  }
+  function close() {
+    box.hidden = true;
+    seen = newest;
+    try { localStorage.setItem(KEY, String(newest)); } catch (e) { /* ok */ }
+    btn.classList.remove("has-new");
+  }
+  box.querySelector(".news-ok").addEventListener("click", close);
+  box.addEventListener("click", (e) => { if (e.target === box) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
+  // Clicking a "Play" link also counts as seeing the news
+  list.addEventListener("click", (e) => { if (e.target.closest("a")) { try { localStorage.setItem(KEY, String(newest)); } catch (er) { /* ok */ } } });
+
+  // A button at the top to see the news again any time
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "news-btn" + (newest > seen ? " has-new" : "");
+  btn.textContent = "✨ What's new?";
+  btn.addEventListener("click", () => show(true));
+  document.querySelector(".site-header").appendChild(btn);
+
+  if (newest > seen) setTimeout(() => show(false), 400);
+})();

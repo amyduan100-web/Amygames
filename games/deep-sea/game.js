@@ -199,6 +199,7 @@
     D = { place, P, map, world, mode: "swim", sub: { x: LAND_W + 90, y: SKY + 26, face: 1 }, target: null, fish: [], cam: { x: 0, y: 0 }, sel: null, selAt: 0,
       air: val("air"), zone: null, lastSpawn: 0, warnAt: 0, park: { x: PARK_X, y: SKY + 26 } };
     $("parked").addEventListener("pointerdown", (e) => { e.stopPropagation(); getInSub(); });
+    makeTreasure();
     // Your animal friends that live here are swimming around somewhere. Go find them!
     S.pets.forEach((p) => {
       const a = BY_ID[p.id];
@@ -238,6 +239,121 @@
     if (D.sel === f) { D.sel = null; renderSide(); }
   }
   const dist = (f) => Math.max(0, Math.hypot(f.x - D.sub.x, f.y - D.sub.y) - f.size / 2 - 30);
+
+  // ---------- Sunken treasure ----------
+  // Every place has a real shipwreck (or a sunken boat), with coins and treasure lying around it, and a treasure chest!
+  const LOOT = {
+    coin: { e: "🪙", name: "Gold coin", value: 15 },
+    compass: { e: "🧭", name: "Old compass", value: 40, says: "Sailors used compasses to find their way. The needle always points north!" },
+    jar: { e: "🏺", name: "Old clay jar", value: 60, says: "Long ago, ships carried oil, wine and food in clay jars. Divers still find them on very old wrecks!" },
+    ring: { e: "💍", name: "Gold ring", value: 80, says: "Gold doesn't rust, so gold things can stay shiny under the sea for hundreds of years!" },
+    gem: { e: "💎", name: "Sparkly gem", value: 120, says: "Some old ships carried gems from faraway lands. A few of them sank with all their treasure!" },
+    crown: { e: "👑", name: "Golden crown", value: 300 },
+  };
+  const WRECK = {
+    reef: { depth: 30, name: "SS Yongala", color: "#6b5a4a", kind: "ship",
+      fact: "The SS Yongala is a real shipwreck on the Great Barrier Reef! It sank in a big storm in 1911. Now it's covered in coral, and sea turtles, rays and giant groupers live all around it." },
+    kelp: { depth: 20, name: "Winfield Scott", color: "#6b4a32", kind: "ship",
+      fact: "The Winfield Scott is a real steamship that crashed into Anacapa Island in California in 1853, carrying people and gold from the Gold Rush! Everyone was saved, and now fish and kelp live on the wreck." },
+    amazon: { depth: 40, name: "an old riverboat", color: "#7a5230", kind: "boat",
+      fact: "There are hardly any roads in the Amazon rainforest, so people travel by boat. Riverboats carry people, bananas, chickens and hammocks up and down the river!" },
+    arctic: { depth: 24, name: "HMS Terror", color: "#4a3a2c", kind: "ship",
+      fact: "HMS Terror is a real ship from 1845 that went exploring in the icy Arctic, got stuck in the ice and was lost. Nobody knew where it was for 168 years, until it was found in 2016, sitting on the sea floor!" },
+    pacific: { depth: 34, name: "SMS Cormoran and Tokai Maru", color: "#5a6470", kind: "steel",
+      fact: "Near Guam, two real shipwrecks lie on the sea floor touching each other: one sank in World War I and one in World War II. It's the only place where divers can touch wrecks from both wars at the same time!" },
+  };
+  const CHEST = (open) => `<svg viewBox="0 0 60 48" width="60" height="48" aria-hidden="true">` +
+    (open ? `<path d="M6 20 L10 2 L50 2 L54 20 Z" fill="#8b5a2b" stroke="#4a2e14" stroke-width="2"/><rect x="8" y="16" width="44" height="6" fill="#3a220e"/>`
+      : `<path d="M6 22 Q30 2 54 22 Z" fill="#a8692f" stroke="#4a2e14" stroke-width="2"/>`) +
+    `<rect x="6" y="22" width="48" height="24" rx="2" fill="#a8692f" stroke="#4a2e14" stroke-width="2"/>` +
+    `<rect x="6" y="22" width="48" height="4" fill="#e0b341"/><rect x="27" y="24" width="6" height="9" rx="1" fill="#e0b341" stroke="#7a5a10"/>` +
+    (open ? `<circle cx="22" cy="20" r="4" fill="#ffd54a"/><circle cx="31" cy="18" r="4" fill="#ffd54a"/><circle cx="40" cy="20" r="4" fill="#ffd54a"/>` : "") + `</svg>`;
+  function wreckSvg(wk) {
+    const c = wk.color;
+    if (wk.kind === "boat") // a small wooden riverboat with a roof
+      return `<svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true"><path d="M5 50 L215 50 L195 86 L25 86 Z" fill="${c}" stroke="#3a2410" stroke-width="3"/>` +
+        `<rect x="60" y="22" width="100" height="28" fill="#9b7a4f" stroke="#3a2410" stroke-width="2"/><path d="M50 22 L170 22 L160 10 L60 10 Z" fill="#6f8a4a" stroke="#3a2410" stroke-width="2"/>` +
+        `<rect x="75" y="30" width="16" height="12" fill="#2c2414"/><rect x="130" y="30" width="16" height="12" fill="#2c2414"/><path d="M40 60 L80 64 M120 70 L170 66" stroke="#3a2410" stroke-width="2"/></svg>`;
+    const steel = wk.kind === "steel";
+    return `<svg viewBox="0 0 320 140" width="320" height="140" aria-hidden="true">` +
+      `<path d="M4 70 L300 60 Q318 80 296 134 L40 136 Q12 110 4 70 Z" fill="${c}" stroke="#2a2018" stroke-width="3"/>` +
+      (steel ? `<rect x="110" y="34" width="80" height="30" fill="#6e7884" stroke="#2a2018" stroke-width="2"/><rect x="140" y="12" width="20" height="24" fill="#4f5964" stroke="#2a2018" stroke-width="2"/>`
+        : `<path d="M130 64 L138 6 L146 8 L140 64 Z" fill="#5a4030"/><path d="M220 62 L240 26 L246 30 L230 62 Z" fill="#5a4030"/><path d="M140 14 L180 30 L142 44 Z" fill="rgba(230,220,190,0.55)"/>`) +
+      `<path d="M30 80 L290 72" stroke="rgba(0,0,0,0.35)" stroke-width="3"/>` +
+      [70, 110, 150, 190, 230, 260].map((x) => `<circle cx="${x}" cy="${98 - x / 40}" r="7" fill="#1b2a33" stroke="#c9a85a" stroke-width="2"/>`).join("") +
+      `<path d="M200 112 L232 104 L240 130 L206 134 Z" fill="#14100c"/>` + // a big hole where it sank
+      `<path d="M60 136 q-6 -30 4 -50 M90 136 q8 -26 -2 -44 M270 134 q-8 -24 4 -40" stroke="#3f8a4a" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+  }
+  function makeTreasure() {
+    const wk = WRECK[D.place], map = D.map;
+    const wy = map.d2y(wk.depth), wx = rand(1300, 2100);
+    D.wreck = { x: wx, y: wy, wk };
+    D.loot = [];
+    let h = "";
+    // If the sea floor is deeper than the wreck, the wreck sits on top of a big rocky hill
+    if (map.floorY - wy > 30) {
+      h += `<svg class="hill" style="left:${wx - 330}px;top:${wy - 4}px" width="660" height="${map.floorY - wy + 12}" viewBox="0 0 660 ${map.floorY - wy + 12}" preserveAspectRatio="none" aria-hidden="true">` +
+        `<path d="M110 0 L550 0 Q600 ${(map.floorY - wy) * 0.3} 640 ${map.floorY - wy + 12} L20 ${map.floorY - wy + 12} Q70 ${(map.floorY - wy) * 0.4} 110 0 Z" fill="${D.P.floor}" stroke="rgba(0,0,0,0.25)" stroke-width="4"/></svg>`;
+    }
+    h += `<div class="wreck" style="left:${wx}px;top:${wy}px" title="${wk.name}">${wreckSvg(wk)}</div>`;
+    const opened = S.chests && S.chests[D.place];
+    h += `<button type="button" class="chest ${opened ? "open" : ""}" id="chest" style="left:${wx + 150}px;top:${wy}px" title="A treasure chest!">${CHEST(opened)}</button>`;
+    D.world.insertAdjacentHTML("beforeend", h);
+    $("chest").addEventListener("pointerdown", (e) => { e.stopPropagation(); openChest(); });
+    // Coins and treasure around the wreck...
+    const put = (id, x, y) => {
+      const el = document.createElement("span");
+      el.className = "loot"; el.textContent = LOOT[id].e;
+      el.style.left = x + "px"; el.style.top = y + "px";
+      D.world.appendChild(el);
+      D.loot.push({ id, x, y: y - 12, el });
+    };
+    for (let i = 0; i < 6; i++) put("coin", wx + rand(-220, 260), wy);
+    put(pick(["compass", "jar"]), wx + rand(-220, -60), wy);
+    if (Math.random() < 0.6) put(pick(["ring", "jar", "compass"]), wx + rand(60, 120), wy);
+    // ...and some more lying on the sea floor, for explorers. Deep down, the treasure is better!
+    const deepFloor = map.floorY - wy > 30;
+    for (let i = 0; i < 5; i++) {
+      let x = rand(LAND_W + 150, W - 80);
+      if (Math.abs(x - wx) < 360) x = x < wx ? wx - 400 : wx + 400;
+      if (x > W - 60 || x < LAND_W + 100) continue;
+      put(deepFloor && Math.random() < 0.5 ? pick(["gem", "ring", "gem"]) : "coin", x, map.floorY + 6);
+    }
+  }
+  function grabLoot() {
+    let got = null;
+    D.loot = D.loot.filter((l) => {
+      if (Math.hypot(l.x - D.sub.x, l.y - D.sub.y) > 48) return true;
+      got = l; l.el.remove(); return false;
+    });
+    if (!got) return;
+    const t = LOOT[got.id];
+    if (got.id === "coin") {
+      S.money += t.value; sound("cash");
+      floatText(`🪙 +${money(t.value)}`, got.x, got.y);
+      say(`🪙 You found an old gold coin! +${money(t.value)}`);
+    } else {
+      S.loot = S.loot || []; S.loot.push(got.id); sound("ding");
+      floatText(`${t.e} ${t.name}!`, got.x, got.y);
+      say(`${t.e} You found a <b>${t.name}</b>! Sell it at the 🚤 boat for ${money(t.value)}. ${t.says || ""}`);
+    }
+    save(); hud();
+  }
+  function openChest() {
+    const w = D.wreck;
+    S.chests = S.chests || {};
+    if (S.chests[D.place]) { say(`💰 You already opened this treasure chest. It's empty now! Look for coins 🪙 on the sea floor.`); D.target = { x: w.x + 150, y: w.y - 20 }; return; }
+    if (Math.hypot(w.x + 150 - D.sub.x, w.y - 20 - D.sub.y) > 110) { D.target = { x: w.x + 150, y: w.y - 30 }; say("💰 A treasure chest! Swim closer to open it..."); return; }
+    S.chests[D.place] = true;
+    S.loot = S.loot || []; S.loot.push("crown");
+    const coins = 5; S.money += coins * LOOT.coin.value;
+    $("chest").classList.add("open"); $("chest").innerHTML = CHEST(true);
+    sound("cash"); save(); hud();
+    popup({ art: "💰✨👑", title: "You found the treasure!",
+      html: `<p>You opened the treasure chest by the <b>${w.wk.name}</b>!</p><p>Inside: <b>🪙 ${coins} gold coins</b> (+${money(coins * LOOT.coin.value)}) and a <b>👑 Golden crown</b>! Sell the crown at the 🚤 boat for ${money(LOOT.crown.value)}.</p>` +
+        `<p>🌍 ${w.wk.fact}</p><p>🗺️ There's a treasure chest in every place. Fly ✈️ to new places to find them all!</p>`,
+      buttons: [{ label: "Yay! 🎉", cls: "green" }] });
+  }
 
   function spawn() {
     const v = $("view"), vh = v.clientHeight, vw = v.clientWidth;
@@ -350,7 +466,12 @@
     // New animals swim in, far away ones swim off
     D.fish.forEach((f) => { if (!f.pet && !f.lifted && f !== D.sel && (Math.abs(f.y - sub.y) > vh * 1.8 || Math.abs(f.x - sub.x) > vw * 1.6)) removeFish(f); });
     if (now - D.lastSpawn > 600 && D.fish.filter((f) => !f.pet).length < 14) { D.lastSpawn = now; spawn(); }
-    // Uh oh!
+    grabLoot();
+    // Close to the shipwreck for the first time? Tell them about it!
+    if (D.wreck && !D.wreck.seen && Math.hypot(D.wreck.x + 80 - sub.x, D.wreck.y - 50 - sub.y) < 260) {
+      D.wreck.seen = true; sound("ding");
+      say(`⚓ <b>A shipwreck!</b> It's the <b>${D.wreck.wk.name}</b>. ${D.wreck.wk.fact} Look for coins 🪙 and the treasure chest 💰!`);
+    }
     // Bubbles come out behind you when you move
     if ((vx || vy) && now - (D.bubbleAt || 0) > 140) {
       D.bubbleAt = now;
@@ -885,6 +1006,7 @@
       g.fillStyle = f.pet ? "#ffd257" : f.a.danger ? "#ff4b4b" : f.a.protect ? "#4cff9a" : "#ffffff";
       g.fillRect(f.x * sx - 1, f.y * sy - 1, 2.5, 2.5);
     });
+    if (D.wreck) { g.fillStyle = "#ffb52e"; g.fillRect(D.wreck.x * sx - 3, D.wreck.y * sy - 4, 7, 5); }
     g.fillStyle = "#fff"; g.font = "9px sans-serif"; g.fillText("🚤", BOAT_X * sx - 5, SKY * sy + 2);
     // You
     g.fillStyle = "#ffe25a"; g.strokeStyle = "#000";
@@ -954,7 +1076,7 @@
     let h = `<div class="deckhead"><span class="big">🏖️</span><h1>On the deck</h1><p>${L.name} · ${D.P.where}</p></div>` +
       `<p class="deckstats" id="deckStats"></p>` +
       `<div class="deckbtns">` +
-      `<button type="button" data-deck="sell" class="green">💰 Sell fish<small>${S.tank.length + S.catch.length} to sell</small></button>` +
+      `<button type="button" data-deck="sell" class="green">💰 Sell<small>${S.tank.length + S.catch.length + (S.loot || []).length} to sell</small></button>` +
       `<button type="button" data-deck="fix" ${S.hull >= 100 || S.money < 1 ? "disabled" : ""}>🔧 Fix sub<small>${S.hull >= 100 ? "It's fine!" : money(fixCost)}</small></button>` +
       `<button type="button" data-deck="rest" ${S.hp >= 100 ? "disabled" : ""}>🩹 Rest<small>${S.hp >= 100 ? "You feel great!" : "Free!"}</small></button>` +
       `<button type="button" data-deck="fish">🎣 Fishing<small>From the dock</small></button>` +
@@ -1164,16 +1286,19 @@
     let body = `<div class="tabs">${tabs.map(([k, n]) => `<button type="button" data-tab="${k}" class="${boatTab === k ? "on" : ""}">${n}</button>`).join("")}</div>`;
     body += `<p style="margin:4px 0"><b>💰 You have ${money(S.money)}</b></p><div class="rows">`;
     if (boatTab === "sell") {
-      const all = [...S.tank, ...S.catch];
-      if (!all.length) body += `<p>Nothing to sell yet! Make animals dizzy 💫, then ✋ grab small ones into your tank or 🕸️ net big ones. You can also 🎣 fish from the dock!</p>`;
+      const all = [...S.tank, ...S.catch], loot = S.loot || [];
+      if (!all.length && !loot.length) body += `<p>Nothing to sell yet! Make animals dizzy 💫, then ✋ grab small ones into your tank or 🕸️ net big ones. You can also 🎣 fish from the dock!</p>`;
       const counts = {};
       all.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
       Object.entries(counts).forEach(([id, n]) => {
         const a = BY_ID[id];
         body += `<div class="row"><span class="ico">${emo(a)}</span><span class="txt"><b>${a.name} ×${n}</b>${money(a.value)} each</span><b>${money(a.value * n)}</b></div>`;
       });
-      const total = all.reduce((s, id) => s + BY_ID[id].value, 0);
-      if (all.length) body += `<button type="button" class="big-btn green" data-buy="sell">💰 Sell everything for ${money(total)}</button>`;
+      const lc = {};
+      loot.forEach((id) => { lc[id] = (lc[id] || 0) + 1; });
+      Object.entries(lc).forEach(([id, n]) => { const t = LOOT[id]; body += `<div class="row"><span class="ico">${t.e}</span><span class="txt"><b>${t.name} ×${n}</b>Treasure! ${money(t.value)} each</span><b>${money(t.value * n)}</b></div>`; });
+      const total = all.reduce((s, id) => s + BY_ID[id].value, 0) + loot.reduce((s, id) => s + LOOT[id].value, 0);
+      if (all.length || loot.length) body += `<button type="button" class="big-btn green" data-buy="sell">💰 Sell everything for ${money(total)}</button>`;
     } else if (boatTab === "shop") {
       body += `<div class="row"><span class="ico">🔧</span><span class="txt"><b>Fix your sub</b>❤️ Sub health ${Math.round(S.hull)}/100</span><button type="button" data-buy="fix" ${S.hull >= 100 || S.money < 1 ? "disabled" : ""}>${money(Math.ceil((100 - S.hull) / 2))}</button></div>`;
       body += `<div class="row"><span class="ico">🕸️</span><span class="txt"><b>Net</b>For catching big animals. You have ${S.nets}.</span><button type="button" data-buy="net" ${S.money < NET_COST ? "disabled" : ""}>${money(NET_COST)}</button></div>`;
@@ -1211,8 +1336,8 @@
     if (!b || b.disabled) return;
     const k = b.dataset.buy;
     if (k === "sell") {
-      const total = [...S.tank, ...S.catch].reduce((s, id) => s + BY_ID[id].value, 0);
-      S.money += total; S.tank = []; S.catch = []; sound("cash");
+      const total = [...S.tank, ...S.catch].reduce((s, id) => s + BY_ID[id].value, 0) + (S.loot || []).reduce((s, id) => s + LOOT[id].value, 0);
+      S.money += total; S.tank = []; S.catch = []; S.loot = []; sound("cash");
       say(`💰 You sold everything for ${money(total)}!`);
     } else if (k === "fix") {
       const cost = Math.min(S.money, Math.ceil((100 - S.hull) / 2));
@@ -1278,6 +1403,7 @@
       <li>🔍 <b>Click an animal</b> to read all about it, with a real photo. New animals go in your 📖 Sea Book (+$10 for science!).</li>
       <li>🎒 <b>Hotbar</b> (like Minecraft): pick a slot, or press 1–8, then click an animal to use it.</li>
       <li>🎯 <b>To hunt:</b> make it dizzy 💫 with 👊 your fist (get really close), 💫 the Dizzy Gun or ⚡ the Zap Gun. Then ✋ <b>Grab</b> small ones into your tank, or 🕸️ <b>Net</b> big ones (the 🚁 helicopter takes them up). Not dizzy? It swims away, and some bite!</li>
+      <li>⚓ <b>Sunken treasure!</b> Every place has a real shipwreck (the gold square on the map). Swim over 🪙 coins and treasure to pick them up, open the 💰 treasure chest, and sell treasure at the boat.</li>
       <li>🐙 <b>Animals fight back!</b> Octopuses and squid squirt ink on your screen (rub it off!), pufferfish puff up into spiky balls, and electric eels zap.</li>
       <li>🍤 <b>Feed</b> an animal a few times and it becomes your <b>friend</b>. It keeps living where it lives, and when it sees you, it swims over, nudges you and swims around you to say hi!</li>
       <li>🛡️ <b>Protected animals</b> (dolphins, whales, turtles, seals, otters...) can't be hunted. Make friends instead!</li>

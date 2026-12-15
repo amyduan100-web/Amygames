@@ -93,6 +93,12 @@
     .ice { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(90deg, #f4fbff 0 120px, #e2f2fa 120px 240px); }
     .floor { position: absolute; left: 0; right: 0; bottom: 0; }
     .decor { position: absolute; transform: translate(-50%, -100%); pointer-events: none; }
+    .hill { position: absolute; pointer-events: none; }
+    .wreck { position: absolute; transform: translate(-50%, -96%) rotate(-6deg); pointer-events: none; filter: saturate(0.8); }
+    .loot { position: absolute; font-size: 22px; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 0 6px rgba(255,220,80,0.9)); animation: shine 1.6s ease-in-out infinite; }
+    @keyframes shine { 50% { filter: drop-shadow(0 0 1px rgba(255,220,80,0.3)); } }
+    .chest { position: absolute; transform: translate(-50%, -100%); background: none; border: 0; padding: 0; cursor: pointer; filter: drop-shadow(0 0 8px rgba(255,210,60,0.9)); z-index: 2; }
+    .chest.open { filter: none; cursor: default; }
     .kelpstalk { position: absolute; width: 18px; background: repeating-linear-gradient(170deg, #3f8a3a 0 18px, #5aa84e 18px 30px); border-radius: 9px; opacity: 0.85; pointer-events: none; }
     .boat { position: absolute; font-size: 64px; transform: translate(-50%, -78%); pointer-events: none; z-index: 3; }
     .copter { position: absolute; font-size: 54px; transform: translate(-50%, -100%); z-index: 9; pointer-events: none; transition: left 1s; }
