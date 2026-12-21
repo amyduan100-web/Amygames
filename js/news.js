@@ -37,7 +37,8 @@
       <div class="news-icon">${x.icon}</div><div><h3>${x.title}${x.n > seen ? ' <span class="news-tag">NEW</span>' : ""}</h3>
       <p>${x.text}</p><p class="news-foot"><a class="btn" href="${x.link}">${x.play}</a> <span>${x.date}</span></p></div></article>`).join("");
     box.hidden = false;
-    box.querySelector(".news-ok").focus();
+    box.querySelector(".news").scrollTop = 0; // always start at the newest item
+    box.querySelector(".news-ok").focus({ preventScroll: true });
     // Once you've seen the news, it won't pop up again next time (even if you didn't click "Got it!")
     try { localStorage.setItem(KEY, String(newest)); } catch (e) { /* ok */ }
   }
