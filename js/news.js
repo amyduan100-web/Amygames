@@ -38,6 +38,8 @@
       <p>${x.text}</p><p class="news-foot"><a class="btn" href="${x.link}">${x.play}</a> <span>${x.date}</span></p></div></article>`).join("");
     box.hidden = false;
     box.querySelector(".news-ok").focus();
+    // Once you've seen the news, it won't pop up again next time (even if you didn't click "Got it!")
+    try { localStorage.setItem(KEY, String(newest)); } catch (e) { /* ok */ }
   }
   function close() {
     box.hidden = true;
@@ -48,8 +50,6 @@
   box.querySelector(".news-ok").addEventListener("click", close);
   box.addEventListener("click", (e) => { if (e.target === box) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
-  // Clicking a "Play" link also counts as seeing the news
-  list.addEventListener("click", (e) => { if (e.target.closest("a")) { try { localStorage.setItem(KEY, String(newest)); } catch (er) { /* ok */ } } });
 
   // A button at the top to see the news again any time
   const btn = document.createElement("button");
