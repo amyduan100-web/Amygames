@@ -4,6 +4,9 @@
 (function () {
   "use strict";
   const NEWS = [
+    { n: 4, date: "December 2026", icon: "🧪🌋", title: "New game: Mad Lab!",
+      text: "Do 11 real experiments the way you really do them — scoop the powder into the bowl, pour the liquid up to the line, stir it with a spoon, then step back. Charge a crowd to watch, buy a better lab, and become a scientist.",
+      link: "games/mad-lab/index.html", play: "Play Mad Lab" },
     { n: 3, date: "December 2026", icon: "🧙‍♀️🍞", title: "Good Witch: bread heals you!",
       text: "No more hunger bar! The good witch never gets hungry now. Eat a bread (press B) to get back 1 heart ❤️.",
       link: "games/good-witch/index.html", play: "Play Good Witch" },
