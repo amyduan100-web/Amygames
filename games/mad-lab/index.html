@@ -110,7 +110,7 @@
   .recipe .st.now{color:#6b4d10; background:#f6e3b4; border-color:#e0b34a}
   .recipe .st.done{color:#2f6b53; background:#dcefe2}
 
-  .stage{position:relative; height:352px; border-radius:16px; overflow:hidden;
+  .stage{position:relative; height:410px; border-radius:16px; overflow:hidden;
     background:radial-gradient(120% 120% at 50% 0%,#1c2b3a,#0f1a25)}
 
   .jars{position:absolute; left:0; right:0; top:14px; display:flex; gap:10px; justify-content:center;
@@ -145,9 +145,9 @@
   .gauge.off{display:none}
 
   .tool{position:absolute; left:50%; bottom:150px; transform:translateX(-50%); font-size:40px; opacity:.95}
-  .hint{position:absolute; left:0; right:0; bottom:26px; text-align:center; font-size:12.5px; color:#9fb4c6;
+  .hint{position:absolute; left:0; right:0; bottom:8px; text-align:center; font-size:12.5px; color:#9fb4c6;
     padding:0 20px}
-  .count{position:absolute; left:0; right:0; bottom:48px; text-align:center; font-size:15px; font-weight:700; color:#f3dfae}
+  .count{position:absolute; left:0; right:0; bottom:28px; text-align:center; font-size:15px; font-weight:700; color:#f3dfae}
   .stage-btn{position:absolute; right:14px; bottom:14px; font:inherit; font-size:13px; font-weight:700;
     border:none; border-radius:11px; padding:9px 14px; cursor:pointer; color:#08201d;
     background:linear-gradient(#49c4b8,#2fa39a)}
@@ -163,10 +163,103 @@
     100%{opacity:0; transform:translateY(-46px) scale(1.3)}}
   .fly{position:absolute; font-size:34px}
 
+  /* ---------- hands-on tools ---------- */
+  .stage{touch-action:none; user-select:none; -webkit-user-select:none}
+  .stay,.scene{position:absolute; inset:0; pointer-events:none}
+  .stay > *,.scene > *{pointer-events:auto}
+  .jar{cursor:grab; user-select:none}
+  .jar.gone{opacity:.25}
+  .thing{position:absolute; transform:translate(-50%,-50%); font-size:40px; line-height:1; cursor:grab; z-index:5; touch-action:none}
+  .thing.held{cursor:grabbing; z-index:9; filter:drop-shadow(0 8px 8px rgba(0,0,0,.45))}
+  .scene .thing.held{pointer-events:none}
+  .spoon .heap{position:absolute; left:50%; top:-10px; transform:translateX(-50%); font-size:18px; display:none}
+  .spoon .heap.on{display:block}
+  .pour-tool .bottle-held{display:inline-block; transition:transform .15s; transform-origin:70% 80%}
+  .pour-tool.tilt .bottle-held{transform:rotate(-115deg)}
+  .stream{position:absolute; border-radius:3px; z-index:4; opacity:.9; pointer-events:none}
+  .dropper{display:block; position:relative; width:18px; height:76px}
+  .dropper .bulb{position:absolute; top:0; left:0; width:18px; height:24px; background:#e0644f; border-radius:9px 9px 4px 4px}
+  .dropper .tube{position:absolute; top:22px; left:5px; width:8px; height:52px; background:rgba(220,240,255,.35);
+    border:1px solid #cfe6f5; border-radius:0 0 4px 4px; overflow:hidden; display:block}
+  .dropper .fill{position:absolute; left:0; right:0; bottom:0; height:0; transition:height .2s; display:block}
+  .drip{position:absolute; width:8px; height:11px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; z-index:6;
+    animation:drip .45s ease-in forwards; pointer-events:none}
+  @keyframes drip{to{transform:translateY(70px); opacity:.2}}
+  .stir-tool{font-size:34px; z-index:6}
+  .bowl{transition:transform .6s}
+  .bowl.glass{width:110px; height:150px; border-radius:0 0 14px 14px}
+  .bowl.bottle{width:86px; height:170px; border-radius:30px 30px 16px 16px; border-top:4px solid #cfe6f5}
+  .bowl.dish{width:120px; height:46px; border-radius:0 0 50px 50px; left:30%}
+  .bowl.none{display:none}
+  .bowl.bonk{animation:bonk .25s}
+  @keyframes bonk{50%{transform:translateX(-50%) scale(1.04,.94)}}
+  .bowl.launch{transform:translateX(-50%) translateY(-520px); transition:transform 1.2s ease-in}
+  .in-mouth.launch{transform:translate(-50%,-50%) translateY(-520px); transition:transform 1.2s ease-in}
+  .bowl .layers{position:absolute; inset:0; display:flex; flex-direction:column-reverse}
+  .bowl .layers i{display:block; width:100%; flex:0 0 auto; transition:height .2s, background .3s;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+  .finger{font-size:38px}
+  .pump{width:30px; height:90px}
+  .pump-body{display:block; width:30px; height:90px; background:linear-gradient(90deg,#3b5d7a,#5d87a8); border-radius:6px}
+  .pump-h{width:90px; height:40px; cursor:ns-resize}
+  .pump-handle{display:block; width:90px; height:12px; margin-top:14px; background:#e0b34a; border-radius:6px; position:relative}
+  .pump-handle::after{content:""; position:absolute; left:41px; top:10px; width:8px; height:60px; background:#b8c2cc}
+  .geyser{position:absolute; width:30px; height:0; border-radius:14px 14px 0 0; z-index:3; pointer-events:none;
+    background:linear-gradient(#ffffff,#d4c3a8); transition:height 1.3s ease-out, top 1.3s ease-out}
+  .runner{font-size:46px}
+  .tube{font-size:22px; letter-spacing:-6px}
+  /* invisible ink */
+  .letterpaper{position:absolute; background:#f6efdc; border-radius:4px; display:grid; grid-template-columns:repeat(9,1fr);
+    grid-template-rows:repeat(5,1fr); box-shadow:0 6px 14px rgba(0,0,0,.35); overflow:hidden}
+  .letterpaper .cell{display:block; position:relative}
+  .letterpaper .cell.guide::after{content:""; position:absolute; left:45%; top:45%; width:4px; height:4px; border-radius:50%; background:rgba(0,0,0,.18)}
+  .letterpaper .cell.wet{background:rgba(240,238,200,.65)}
+  .letterpaper.burnt{background:#2a1d14}
+  .scorch{position:absolute; width:18px; height:12px; border-radius:50%; background:rgba(30,15,5,.8)}
+  .brush{font-size:36px}
+  .brush.wet{filter:drop-shadow(0 0 6px #f0efa0)}
+  .candle{font-size:42px}
+  /* balloon */
+  .cloth{position:absolute; border-radius:16px; background:repeating-linear-gradient(45deg,#b0413e 0 7px,#c95a52 7px 14px);
+    box-shadow:inset 0 0 0 3px rgba(0,0,0,.15)}
+  .cloth span,.wallzone span{position:absolute; left:8px; top:6px; font-size:11px; color:#fff; background:rgba(0,0,0,.35);
+    padding:2px 7px; border-radius:99px}
+  .wallzone{position:absolute; border-radius:8px; opacity:.9;
+    background:repeating-linear-gradient(0deg,#7a8a99 0 22px,#66778a 22px 24px)}
+  .metal{position:absolute; transform:translate(-50%,-50%); text-align:center; font-size:30px; line-height:1}
+  .metal small{display:block; font-size:10px; color:#9fb4c6}
+  .paperbit{position:absolute; width:13px; height:9px; background:#fff; box-shadow:0 1px 1px rgba(0,0,0,.4);
+    transition:left .35s ease-in, top .35s ease-in; pointer-events:none}
+  .balloon{font-size:64px; width:70px; height:70px; text-align:center}
+  .balloon .bal{display:inline-block}
+  .balloon.falling{transition:top .5s cubic-bezier(.5,0,1,1)}
+  .balloon.onwall{animation:wallwobble 1.4s ease-in-out infinite}
+  @keyframes wallwobble{50%{transform:translate(-50%,-50%) rotate(4deg)}}
+  .pop.small{font-size:20px}
+  .pop.zap{font-size:60px}
+  /* electromagnet */
+  .nail{position:absolute; width:170px; height:14px; border-radius:2px 8px 8px 2px; cursor:grab; z-index:5; touch-action:none;
+    background:linear-gradient(#e3e8ec,#8a949c)}
+  .nail::before{content:""; position:absolute; left:-6px; top:-8px; width:8px; height:30px; border-radius:3px; background:#9aa4ac}
+  .nail .coil{position:absolute; left:12px; top:-5px; height:24px; width:0; max-width:140px; border-radius:6px;
+    background:repeating-linear-gradient(90deg,#c98a2b 0 4px,#8a5a17 4px 6px)}
+  .nail.live{box-shadow:0 0 14px #8fd3ff}
+  .battery{position:absolute; transform:translate(-50%,-50%); width:120px; height:56px; text-align:center}
+  .battery .bt{font-size:52px; line-height:56px}
+  .battery .term{position:absolute; top:16px; width:24px; height:24px; border-radius:50%; font-style:normal; font-weight:700;
+    display:grid; place-items:center; color:#fff; font-size:16px}
+  .battery .plus{left:-14px; background:#c0392b}
+  .battery .minus{right:-14px; background:#333}
+  .wires{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+  .stage.nocup .gauge{left:14px; top:14px; bottom:auto; height:100px}
+  .stage.nocup .count{top:16px; bottom:auto; left:44px; right:auto; text-align:left}
+  .wend{width:18px; height:18px; border-radius:50%; border:2px solid #fff}
+  .bit{font-size:24px}
+
   @media (max-width:620px){
     .hud{gap:8px; font-size:11.5px; flex-wrap:wrap}
     .hud .stats{gap:10px}
-    .stage{height:330px}
+    .stage{height:390px}
     .jar{width:96px}
   }
 </style>
