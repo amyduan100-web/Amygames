@@ -4,6 +4,9 @@
 (function () {
   "use strict";
   const NEWS = [
+    { n: 5, date: "December 2026", icon: "🚀📡", title: "New Planet: call from your radio tower!",
+      text: "Click your 📡 radio tower and press the green Call button to talk to your other towns, send them supply rockets, trade with space traders, or find alien friends.",
+      link: "games/new-planet/index.html", play: "Play New Planet" },
     { n: 4, date: "December 2026", icon: "🧪🌋", title: "New game: Mad Lab!",
       text: "Do 11 real experiments the way you really do them — scoop the powder into the bowl, pour the liquid up to the line, stir it with a spoon, then step back. Charge a crowd to watch, buy a better lab, and become a scientist.",
       link: "games/mad-lab/index.html", play: "Play Mad Lab" },

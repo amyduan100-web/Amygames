@@ -1247,6 +1247,11 @@
         if (t.broken) h += `<p>💥 It's broken!</p><button type="button" class="act green" data-act="fix" ${c.res.mat < Math.ceil(b.cost / 2) ? "disabled" : ""}>🔧 Fix it<small>🧱 ${Math.ceil(b.cost / 2)}</small></button>`;
         else if (b.power && m.ratio < 1) h += `<p style="background:rgba(255,80,80,0.25);border-radius:10px;padding:8px;color:#fff">🪫 <b>${m.power === 0 ? "No power! This machine isn't working at all." : `Not enough power! It only works ${Math.round(m.ratio * 100)}% of the time.`}</b> It needs ⚡ from 🔆 solar panels. Build ${m.panelsNeeded} more solar panel${m.panelsNeeded > 1 ? "s" : ""}.</p>`;
         else if (b.power) h += `<p>⚡ It has power and works! 👍</p>`;
+        // The radio tower: call people right from here!
+        if (t.b === "radio") {
+          const dead = t.broken || m.power === 0;
+          h += `<button type="button" class="act green" data-act="radio" ${dead ? "disabled" : ""}>📡 Call on the radio<small>${dead ? (t.broken ? "Fix it first!" : "It needs ⚡ power first!") : `${c.friends ? "Alien friends, " : ""}${S.towns && S.towns.length ? "your other towns, " : ""}space traders${c.friends || c.met ? "" : "... or maybe someone else is out there!"}`}</small></button>`;
+        }
         h += `<button type="button" class="act quiet" data-act="remove">🗑️ Take it down<small>Get 🧱 ${Math.floor(b.cost / 2)} back</small></button>`;
       }
       // Streets share the square with whatever is there
