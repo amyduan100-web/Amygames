@@ -1,6 +1,7 @@
 // Good Witch: an original game and story by Amy.
 // A thunderstorm broke the witch's wand and broom. She fell onto a monster island and hit the ground
-// so hard that she forgot all her spells except Fire. Ten masters live on the islands nearby.
+// so hard that she forgot all her spells except Fire and Fix. She fixes her wand with Fix
+// and puts her two spells back into it. Ten masters live on the islands nearby.
 // Help each master with a mission (often helping villagers in trouble) and they teach you a spell.
 // Then buy a new broom and fly home!
 (() => {
@@ -46,7 +47,8 @@
 
   // All the spells, in the order you learn them. kind: shot = you aim it, self = on yourself, area = lands where you aim
   const SPELLS = {
-    fire:      { icon: "🔥", name: "Fire",         kind: "shot", color: "#ffb347", core: "#fff6c2", dmg: 1, speed: 1,    knock: 260, desc: "A trusty fireball. The one spell you remembered!" },
+    fire:      { icon: "🔥", name: "Fire",         kind: "shot", color: "#ffb347", core: "#fff6c2", dmg: 1, speed: 1,    knock: 260, desc: "A trusty fireball. You remembered this one!" },
+    fix:       { icon: "🛠️", name: "Fix",          kind: "shot", color: "#9cf0c8", core: "#ffffff", dmg: 0, speed: 0.9,  knock: 0, fix: true, desc: "Sparkly fixing magic! Shoot it at broken things to fix them. It doesn't hurt monsters." },
     ice:       { icon: "❄️", name: "Ice",          kind: "shot", color: "#8fe3ff", core: "#ffffff", dmg: 1, speed: 0.9,  knock: 120, freeze: 3, desc: "Freezes monsters so they move very slowly." },
     wind:      { icon: "💨", name: "Wind",         kind: "shot", color: "#d8ffe6", core: "#ffffff", dmg: 1, speed: 1.1,  knock: 650, spread: 3, short: true, desc: "Three gusts that blow monsters far away." },
     vine:      { icon: "🌿", name: "Vine",         kind: "shot", color: "#7ee07e", core: "#e9ffe0", dmg: 1, speed: 0.9,  knock: 0,   root: 4, desc: "Vines grab monsters and hold them still." },
@@ -58,14 +60,15 @@
     meteor:    { icon: "☄️", name: "Meteor",       kind: "area", color: "#ff7043", dmg: 3, cooldown: 3, desc: "A meteor crashes down where you aim. Hits every monster nearby!" },
     star:      { icon: "⭐", name: "Star",         kind: "shot", color: "#ffe066", core: "#ffffff", dmg: 3, speed: 0.9,  knock: 220, homing: true, desc: "Magic stars that chase monsters and take 3 hearts." },
   };
-  const SPELL_ORDER = ["fire", "ice", "wind", "vine", "heal", "wave", "shield", "lightning", "tornado", "meteor", "star"];
-  const SPELL_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"];
+  const SPELL_ORDER = ["fire", "fix", "ice", "wind", "vine", "heal", "wave", "shield", "lightning", "tornado", "meteor", "star"];
+  const SPELL_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
   const keyFor = (spell) => SPELL_KEYS[SPELL_ORDER.indexOf(spell)];
 
   // Secret spell passwords, made of magic runes. Stronger spells have longer passwords.
   const RUNES = ["🌙", "⭐", "💧", "🍃", "🔥", "💎"];
   const PASSWORDS = {
     fire:      [4, 1, 4],
+    fix:       [5, 2, 5],
     ice:       [2, 0, 2],
     wind:      [3, 3, 1],
     vine:      [3, 2, 3, 5],
@@ -126,6 +129,19 @@
       done: "Shine bright, good witch!" },
   ];
   const masterById = (id) => MASTERS.find((m) => m.id === id);
+
+  // Things the storm broke on every island. Hit them with the 🛠️ Fix spell to fix them!
+  const BROKEN_THINGS = [
+    { e: "🏚️", ok: "🏠", name: "old house" },
+    { e: "⛲", name: "fountain" },
+    { e: "🚲", name: "bike" },
+    { e: "🛝", name: "slide" },
+    { e: "🕰️", name: "clock" },
+    { e: "🪑", name: "chair" },
+    { e: "⛵", name: "boat" },
+    { e: "🛖", name: "hut" },
+  ];
+  const FIX_HITS = 3; // Fix shots it takes to fix something
 
   // The islands
   const ISLANDS = [
@@ -201,21 +217,22 @@
   const VILLAGERS = [
     { x: 1960, y: 900, emoji: "👵", lines: ["Monsters can't come into our village. You're safe here, dear.", "At night the wolves come out. Hurry home before dark!"] },
     { x: 1790, y: 990, emoji: "🧒", lines: ["Hold your 🔥 Fire spell for 3 seconds and you'll fly like a rocket!", "I heard a dragon lives on Dragon Island. Scary!"] },
-    { x: 1950, y: 760, emoji: "👨‍🍳", lines: ["Monsters drop coins. Bigger monsters, more coins!", "A new wand makes every spell stronger."] },
+    { x: 1950, y: 760, emoji: "👨‍🍳", lines: ["Monsters drop coins. Bigger monsters, more coins!", "The storm broke lots of things. Your 🛠️ Fix spell can fix them, and people will thank you!"] },
   ];
   const SHOP = [
     { id: "potion", icon: "🧪", name: "Healing potion", desc: "Heals 2 hearts. Drink with H or the 🧪 button.", price: 15 },
     { id: "shield", icon: "🛡️", name: "House shield crystal", desc: "Keeps monsters away from your house so you sleep well.", price: 60, once: true },
-    { id: "wand",   icon: "🔮", name: "New wand", desc: "Every spell does 1 more damage!", price: 150, once: true },
+    { id: "wand",   icon: "🔮", name: "Wand crystal", desc: "A magic crystal for your wand. Every spell does 1 more damage!", price: 150, once: true },
     { id: "broom",  icon: "🧹", name: "New broom", desc: "Fly off the island and go home!", price: 300, once: true },
   ];
 
   const STORY = [
     { art: "🧙‍♀️🔥❄️⚡🌊⭐", text: "Once upon a time, a good witch flew across the sky on her broom. She knew lots and lots of spells." },
     { art: "⛈️🌩️🧹", text: "One night a huge thunderstorm came. CRACK! Lightning struck, and her wand and her broom both broke!" },
-    { art: "💫🧙‍♀️💫", text: "She fell down onto an island and hit the ground so hard... BONK! She forgot all her spells. All except one: 🔥 Fire." },
+    { art: "💫🧙‍♀️💫", text: "She fell down onto an island and hit the ground so hard... BONK! She forgot all her spells. All except two: 🔥 Fire and 🛠️ Fix." },
+    { art: "🪄💔🛠️", text: "Her wand is broken in two! But Fix is magic that fixes broken things. First she fixes her wand, then she puts her spells back into it." },
     { art: "🏝️👹🏘️", text: "The island is full of monsters, but friendly villagers live here too, and there's an empty little house." },
-    { art: "⛄🐧🧝‍♀️🐼🧜‍♀️🐢🧙‍♂️🧞🦉🧚‍♀️", text: "Ten masters of magic live on the islands nearby. Each one needs some help. Help them, and each master will teach you a spell." },
+    { art: "⛄🐧🧝‍♀️🐼🧜‍♀️🐢🧙‍♂️🧞🦉🧚‍♀️", text: "Ten masters of magic live on the islands nearby. Each one needs some help. Help them, and each master will teach you a spell to put in your wand." },
     { art: "🔥🚀🏝️", text: "Her broom is broken, but her magic still works! Hold a spell for 3 seconds and it carries her to another island. Fire launches her like a rocket!" },
     { art: "💰🏠🧹", text: "Earn coins, sleep safely at night, learn all the spells, buy a new broom, and fly home!" },
   ];
@@ -243,6 +260,9 @@
   // Bread: eat it (B) to get 1 heart back
   let bread = 2;
   let current = "fire", learned = new Set(["fire"]), done = new Set(), cool = {};
+  let fixedThings = new Set(); // broken things you fixed, like "home:0"
+  let introStep = 0;           // 1 while the witch is still remembering her spells and fixing her wand
+  let wandBusy = false;        // fixing the wand or putting a spell into it
   let missions = {};
   let ammo = MAX_AMMO;
   let lesson = null, talkingTo = null;
@@ -270,7 +290,7 @@
     try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.v === 4 ? s : null; } catch (e) { return null; }
   }
   function writeSave() {
-    const data = { v: 4, day, coins, potions, hasWand, hasShield, maxHearts: witch.maxHearts, learned: [...learned], done: [...done], missions, ammo, bread };
+    const data = { v: 4, day, coins, potions, hasWand, hasShield, maxHearts: witch.maxHearts, learned: [...learned], done: [...done], missions, ammo, bread, fixed: [...fixedThings] };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { /* storage blocked */ }
   }
   function clearSave() {
@@ -417,6 +437,18 @@
     for (const t of m.trees) m.blockers.push({ x: t.x, y: t.y, r: t.r });
     if (def.id === "home") m.blockers.push({ x: HOUSE.x, y: HOUSE.y - 20, r: 62 });
     for (const h of m.huts) m.blockers.push({ x: h.x, y: h.y - 10, r: h.big ? 80 : 50 });
+    // Things the storm broke (their own random numbers, so the rest of the island stays the same)
+    const rb = seeded(def.seed + 777);
+    m.broken = [];
+    tries = 0;
+    while (m.broken.length < (def.id === "home" ? 3 : 2) && tries++ < 4000) {
+      const s = { x: rb() * WORLD_W, y: rb() * WORLD_H };
+      if (!okSpot(s, 0.15, 0.7, 300, m.broken)) continue;
+      if (m.tasks.some((o) => Math.hypot(o.x - s.x, o.y - s.y) < 150)) continue;
+      if (m.trees.some((t) => Math.hypot(t.x - s.x, t.y - s.y) < t.r + 60)) continue;
+      s.type = Math.floor(rb() * BROKEN_THINGS.length);
+      m.broken.push(s);
+    }
     isl = prev;
     builtMaps[def.id] = m;
     return m;
@@ -485,6 +517,10 @@
     hasWand = save ? save.hasWand : false;
     hasShield = save ? save.hasShield : false;
     learned = new Set(save ? save.learned : ["fire"]);
+    const newFix = !!save && !learned.has("fix");
+    if (newFix) learned.add("fix"); // old saves: the witch remembers Fix now too
+    fixedThings = new Set(save && save.fixed ? save.fixed : []);
+    introStep = 0;
     done = new Set(save ? save.done : []);
     ammo = save && typeof save.ammo === "number" ? save.ammo : MAX_AMMO;
     bread = save && typeof save.bread === "number" ? save.bread : 2;
@@ -501,7 +537,7 @@
     latch.house = true;
     trip = null;
     witch.lift = 0;
-    banner = { text: save ? `☀️ Good morning! Day ${day}` : "Hold 1 (🔥 Fire) for 3 seconds to blast off to another island!", t: 5 };
+    banner = { text: newFix ? "🛠️ You remembered a new spell: Fix! Press 2 and shoot broken things to fix them." : save ? `☀️ Good morning! Day ${day}` : "Hold 1 (🔥 Fire) for 3 seconds to blast off to another island!", t: 5 };
     buildSpellButtons();
     updateCamera();
     updateHud();
@@ -542,6 +578,7 @@
       if (ms.kind === "lamps") map.tasks.forEach((s, i) => nodes.push({ kind: "lamp", owner: ms.id, i, x: s.x, y: s.y }));
       if (ms.kind === "collect" && st.accepted) spawnCollectables(ms);
     }
+    map.broken.forEach((s, i) => nodes.push({ kind: "broken", key: id + ":" + i, x: s.x, y: s.y, type: s.type, hp: 0, pop: 0 }));
     if (!quiet) {
       let text = "🏠 Home sweet home!";
       if (isl.masters) text = `Welcome to ${isl.name}! ${mastersOn(id).map((m) => `${m.emoji} The ${m.name}`).join(" and ")} lives up north.`;
@@ -808,6 +845,15 @@
   // Shots can light lamps
   function hitNodes(f) {
     for (const n of nodes) {
+      if (n.kind === "broken") {
+        if (f.spell !== "fix" || fixedThings.has(n.key)) continue; // other spells fly past
+        if (Math.hypot(f.x - n.x, f.y - (n.y - 10)) > 34 + f.r) continue;
+        n.hp++;
+        puff(n.x, n.y - 10, "#9cf0c8", 16);
+        if (n.hp >= FIX_HITS) fixThing(n);
+        else banner = { text: `🛠️ Fixing the ${BROKEN_THINGS[n.type].name}... ${n.hp}/${FIX_HITS}`, t: 1.5 };
+        return true;
+      }
       if (n.kind !== "lamp") continue;
       if (Math.hypot(f.x - n.x, f.y - (n.y - 16)) > 24 + f.r) continue;
       const st = missions[n.owner];
@@ -830,12 +876,34 @@
     return false;
   }
 
+  function fixThing(n) {
+    const th = BROKEN_THINGS[n.type];
+    fixedThings.add(n.key);
+    const reward = 4 + Math.floor((isl.tier || 1) / 2) * 2;
+    coins += reward;
+    n.pop = 0.7;
+    puff(n.x, n.y - 10, "#ffe066", 30);
+    puff(n.x, n.y - 10, "#9cf0c8", 20);
+    const left = nodes.filter((o) => o.kind === "broken" && !fixedThings.has(o.key)).length;
+    banner = { text: `✨ You fixed the ${th.name}! "Thank you, good witch!" +💰${reward}${left ? "" : " · Everything here is fixed!"}`, t: 4 };
+    updateHud();
+  }
+
   const ITEM_WORDS = { chick: ["🐧", "baby penguin", "baby penguins"], pearl: ["⚪", "pearl", "pearls"], book: ["📕", "magic book", "magic books"] };
 
   function update(dt) {
     if (banner && banner.t > 0) banner.t -= dt;
     if (chatCool > 0) chatCool -= dt;
     if (lampHintCool > 0) lampHintCool -= dt;
+    // Walk past something broken and the witch notices it
+    for (const n of nodes) {
+      if (n.kind !== "broken") continue;
+      if (n.pop > 0) n.pop -= dt;
+      if (!n.told && !fixedThings.has(n.key) && Math.hypot(witch.x - n.x, witch.y - n.y) < 170) {
+        n.told = true;
+        banner = { text: `💔 This ${BROKEN_THINGS[n.type].name} is broken! Use 🛠️ Fix (press 2) and shoot it ${FIX_HITS} times.`, t: 4 };
+      }
+    }
     for (const k in cool) if (cool[k] > 0) cool[k] -= dt;
     if (witch.shieldT > 0) witch.shieldT -= dt;
 
@@ -1090,6 +1158,14 @@
 
       for (const f of shots) {
         if (f.hit || f.hitSet.has(m)) continue;
+        if (SPELLS[f.spell].fix) {
+          // Fix magic only fixes things. It goes right through monsters.
+          if (lampHintCool <= 0 && Math.hypot(f.x - m.x, f.y - m.y) < m.r + f.r) {
+            banner = { text: "🛠️ Fix only fixes things. It doesn't hurt monsters! Use 🔥 Fire (press 1).", t: 2.5 };
+            lampHintCool = 4;
+          }
+          continue;
+        }
         if (Math.hypot(f.x - m.x, f.y - m.y) < m.r + f.r) {
           f.hitSet.add(m);
           if (!SPELLS[f.spell].pierce) f.hit = true;
@@ -1263,6 +1339,36 @@
   }
 
   function drawNode(n, t) {
+    if (n.kind === "broken") {
+      const th = BROKEN_THINGS[n.type];
+      drawShadow(n.x, n.y + 22, 30, 0.25);
+      if (fixedThings.has(n.key)) {
+        const s = n.pop > 0 ? 1 + Math.sin((n.pop / 0.7) * Math.PI) * 0.35 : 1;
+        drawEmoji(th.ok || th.e, n.x, n.y - 10, 58 * s);
+        if (n.pop > 0) drawLabel("✨", n.x + 30, n.y - 44, 18);
+        return;
+      }
+      ctx.save();
+      ctx.translate(n.x, n.y - 10);
+      ctx.rotate(0.4);
+      ctx.globalAlpha = 0.8;
+      ctx.filter = "grayscale(0.85) brightness(0.8)";
+      drawEmoji(th.e, 0, 0, 54);
+      ctx.restore();
+      // Cracks
+      ctx.strokeStyle = "rgba(30,20,10,0.85)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(n.x - 14, n.y - 32); ctx.lineTo(n.x - 4, n.y - 18); ctx.lineTo(n.x - 12, n.y - 8); ctx.lineTo(n.x - 2, n.y + 4);
+      ctx.moveTo(n.x + 16, n.y - 26); ctx.lineTo(n.x + 6, n.y - 14); ctx.lineTo(n.x + 14, n.y - 4);
+      ctx.stroke();
+      if (n.hp > 0) {
+        ctx.strokeStyle = "#9cf0c8"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(n.x, n.y - 10, 36, -Math.PI / 2, -Math.PI / 2 + (n.hp / FIX_HITS) * Math.PI * 2); ctx.stroke();
+      }
+      drawLabel(current === "fix" ? "🛠️ Fix me!" : "💔 Broken", n.x, n.y - 54 + Math.sin(t * 3 + n.x) * 3, 13);
+      return;
+    }
     if (n.kind === "flower") {
       const st = missions[n.owner];
       const happy = st.items[n.i];
@@ -1553,6 +1659,13 @@
     if (map.hamlet) drawEmoji("🏘️", x + map.hamlet.x * k, y + map.hamlet.y * k, 12);
     // Mission things you still need
     for (const n of nodes) {
+      if (n.kind === "broken") {
+        // Broken things you can fix: little green dots
+        if (fixedThings.has(n.key)) continue;
+        ctx.fillStyle = "#9cf0c8";
+        ctx.beginPath(); ctx.arc(x + n.x * k, y + n.y * k, 3, 0, Math.PI * 2); ctx.fill();
+        continue;
+      }
       const st = missions[n.owner];
       if (!st.accepted || st.items[n.i]) continue;
       ctx.fillStyle = n.kind === "flower" ? "#ff9ad5" : "#ffb347";
@@ -1669,7 +1782,7 @@
   function questText() {
     const ms = MASTERS.find((m) => !done.has(m.id) && islandUnlocked(islandById(m.island)) && missions[m.id].accepted)
       || MASTERS.find((m) => !done.has(m.id) && islandUnlocked(islandById(m.island)));
-    if (!ms) return learned.size === SPELL_ORDER.length ? "📜 You know all 11 spells! Buy the 🧹 broom in the village." : "";
+    if (!ms) return learned.size === SPELL_ORDER.length ? `📜 You know all ${SPELL_ORDER.length} spells! Buy the 🧹 broom in the village.` : "";
     const home = islandById(ms.island);
     const st = missions[ms.id];
     if (!st.accepted) {
@@ -1748,7 +1861,7 @@
   function refreshStartScreen() {
     const s = loadSave();
     $("continueBtn").hidden = !s;
-    $("saveInfo").textContent = s ? `Saved game: Day ${s.day}, 💰 ${s.coins}, ${s.learned.length}/11 spells, ❤️ ${s.maxHearts}` : "";
+    $("saveInfo").textContent = s ? `Saved game: Day ${s.day}, 💰 ${s.coins}, ${s.learned.length}/${SPELL_ORDER.length} spells, ❤️ ${s.maxHearts}` : "";
   }
 
   let storyList = STORY;
@@ -2355,10 +2468,42 @@
     $("lessonBox").hidden = true;
     learned.add(spell);
     current = spell;
-    if (who.id === "self") {
-      $("masterText").textContent = `"Yes! ${sp.icon} ${sp.name}! I remember now!" The masters on the other islands can help me remember the rest of my spells.`;
+    let after = null; // what happens once it's written in the notebook
+    if (who.id === "self" && spell === "fire") {
+      $("masterText").textContent = `"Yes! 🔥 Fire! I remember now! And... wait. I think I remember one more!"`;
       $("masterNote").textContent = "🔥 You remembered Fire!";
-      $("leaveMasterBtn").textContent = "Let's go! 🔥";
+      after = () => {
+        const btn = $("learnBtn");
+        btn.hidden = false;
+        btn.textContent = "Remember more 🤔";
+        btn.onclick = () => {
+          btn.hidden = true;
+          $("masterNote").textContent = "";
+          lesson = { spell: "fix", phase: "watch", input: [] };
+          $("masterText").textContent = `"Oh! 🛠️ Fix! Sparkly magic that fixes broken things. Its password goes like this..."`;
+          beginWatch();
+        };
+      };
+    } else if (who.id === "self") {
+      $("masterText").textContent = `"🛠️ Fix! I remember! Now I can fix my broken wand!"`;
+      $("masterNote").textContent = "🛠️ You remembered Fix!";
+      after = () => {
+        const btn = $("learnBtn");
+        btn.hidden = false;
+        btn.textContent = "Fix my wand 🪄";
+        btn.onclick = () => {
+          btn.hidden = true;
+          wandScene({ broken: true, spells: ["fire", "fix"] }, () => {
+            introStep = 0;
+            current = "fire";
+            buildSpellButtons();
+            $("masterText").textContent = `"My wand works again! The masters on the other islands can help me remember the rest of my spells. Then I'll put them in my wand too."`;
+            $("masterNote").textContent = "🪄 Wand fixed! 🔥 Fire and 🛠️ Fix are in it.";
+            $("leaveMasterBtn").textContent = "Let's go! 🔥";
+            $("leaveMasterBtn").hidden = false;
+          });
+        };
+      };
     } else {
       done.add(who.id);
       writeSave();
@@ -2366,6 +2511,18 @@
       $("masterNote").textContent = "✨ New spell! Game saved ✓";
       $("leaveMasterBtn").textContent = "Thank you!";
       spellRow(who);
+      after = () => {
+        const btn = $("learnBtn");
+        btn.hidden = false;
+        btn.textContent = `Put ${sp.icon} in my wand 🪄`;
+        btn.onclick = () => {
+          btn.hidden = true;
+          wandScene({ spells: [spell] }, () => {
+            $("masterNote").textContent = `🪄 ${sp.icon} ${sp.name} is in your wand now! Press ${keyFor(spell)} to use it.`;
+            $("leaveMasterBtn").hidden = false;
+          });
+        };
+      };
     }
     // The witch writes the password in her notebook, then it flies up to the 📓 button
     $("leaveMasterBtn").hidden = true;
@@ -2375,8 +2532,177 @@
     puff(witch.x, witch.y, "#ffe066", 40);
     writeInNotebook(spell, () => {
       $("masterNote").innerHTML = note + " 📓 Saved in your notebook!";
-      $("leaveMasterBtn").hidden = false;
+      if (after) after(); else $("leaveMasterBtn").hidden = false;
     });
+  }
+
+  // ----- The wand: fix it with 🛠️ Fix, then drag your spells into its star -----
+  // opts.broken: the wand is in two pieces first. opts.spells: the spells to put in.
+  function wandScene(opts, then) {
+    wandBusy = true;
+    const box = document.createElement("div");
+    box.className = "wand-fix";
+    box.innerHTML = `<div class="wf-title"></div>
+      <div class="wf-stage"><div class="wf-handle"></div><div class="wf-top"><span class="wf-star">⭐</span></div><div class="wf-crack"></div></div>
+      <div class="wf-bar"><i></i></div>
+      <button type="button" class="play-btn wf-ok" hidden>Yay! ✨</button>`;
+    document.body.appendChild(box);
+    const stage = box.querySelector(".wf-stage");
+    const top = box.querySelector(".wf-top");
+    const crack = box.querySelector(".wf-crack");
+    const bar = box.querySelector(".wf-bar");
+    const fill = bar.querySelector("i");
+    const title = box.querySelector(".wf-title");
+    const HOME = { x: 144, y: 40 }; // where the top piece belongs (the handle starts at y 120)
+    const STAR = { x: 150, y: 30 };
+    const local = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    const place = (el, x, y) => { el.style.left = x + "px"; el.style.top = y + "px"; };
+    const offs = [];
+    const on = (el, ev, fn) => { el.addEventListener(ev, fn); offs.push(() => el.removeEventListener(ev, fn)); };
+
+    // Step 1: put the two pieces back together
+    function join() {
+      title.textContent = "My wand broke in two! 💔 Drag the top piece back onto the handle.";
+      bar.hidden = true;
+      crack.hidden = true;
+      place(top, 80, 96);
+      top.style.transform = "rotate(-55deg)";
+      top.classList.add("grab");
+      let drag = null;
+      on(top, "pointerdown", (e) => {
+        e.preventDefault();
+        const p = local(e);
+        drag = { dx: p.x - parseFloat(top.style.left), dy: p.y - parseFloat(top.style.top) };
+        top.style.transform = "rotate(-10deg)";
+        top.setPointerCapture(e.pointerId);
+      });
+      on(top, "pointermove", (e) => {
+        if (!drag) return;
+        const p = local(e);
+        const x = Math.max(0, Math.min(286, p.x - drag.dx)), y = Math.max(0, Math.min(150, p.y - drag.dy));
+        place(top, x, y);
+        // It straightens out as it gets close to the handle
+        const d = Math.hypot(x - HOME.x, y - HOME.y);
+        top.style.transform = `rotate(${-Math.min(10, d / 8)}deg)`;
+      });
+      on(top, "pointerup", () => {
+        if (!drag) return;
+        drag = null;
+        const x = parseFloat(top.style.left), y = parseFloat(top.style.top);
+        if (Math.hypot(x - HOME.x, y - HOME.y) < 30) {
+          place(top, HOME.x, HOME.y);
+          top.style.transform = "";
+          top.classList.remove("grab");
+          offs.splice(0).forEach((f) => f());
+          setTimeout(rub, 300);
+        } else {
+          title.textContent = "Almost! Put it right on top of the handle. 👇";
+          top.style.transform = "rotate(-30deg)";
+        }
+      });
+    }
+    // Step 2: rub the crack with Fix magic
+    function rub() {
+      title.textContent = "Now cast 🛠️ Fix! Rub the crack back and forth until it's fixed.";
+      crack.hidden = false;
+      bar.hidden = false;
+      let fixed = 0, down = false, last = null, sparkleAt = 0;
+      on(stage, "pointerdown", (e) => { e.preventDefault(); down = true; last = local(e); stage.setPointerCapture(e.pointerId); });
+      on(stage, "pointerup", () => { down = false; });
+      on(stage, "pointercancel", () => { down = false; });
+      on(stage, "pointermove", (e) => {
+        if (!down || fixed >= 1) return;
+        const p = local(e);
+        const step = Math.hypot(p.x - last.x, p.y - last.y);
+        last = p;
+        if (Math.hypot(p.x - 150, p.y - 120) > 50) return; // only rubbing ON the crack counts
+        fixed = Math.min(1, fixed + step / 900);
+        fill.style.width = Math.round(fixed * 100) + "%";
+        crack.style.opacity = String(1 - fixed);
+        sparkleAt += step;
+        if (sparkleAt > 35) {
+          sparkleAt = 0;
+          const s = document.createElement("span");
+          s.className = "wf-spark";
+          s.textContent = Math.random() < 0.5 ? "✨" : "🛠️";
+          place(s, p.x - 10, p.y - 10);
+          stage.appendChild(s);
+          setTimeout(() => s.remove(), 700);
+        }
+        if (fixed >= 1) {
+          down = false;
+          offs.splice(0).forEach((f) => f());
+          crack.hidden = true;
+          stage.classList.add("glow");
+          title.textContent = "✨ Fixed! My wand is as good as new!";
+          setTimeout(() => { stage.classList.remove("glow"); powers(); }, 1300);
+        }
+      });
+    }
+    // Step 3: drag each spell into the star on top of the wand
+    function powers() {
+      bar.hidden = true;
+      const list = opts.spells;
+      title.textContent = list.length > 1
+        ? `Put your powers back in! Drag ${list.map((k) => SPELLS[k].icon).join(" and ")} into the ⭐ on your wand.`
+        : `Put ${SPELLS[list[0]].icon} ${SPELLS[list[0]].name} into your wand! Drag it into the ⭐.`;
+      let left = list.length;
+      const star = top.querySelector(".wf-star");
+      list.forEach((k, i) => {
+        const sp = SPELLS[k];
+        const orb = document.createElement("div");
+        orb.className = "wf-orb";
+        orb.style.setProperty("--c", sp.color || "#ffe066");
+        orb.textContent = sp.icon;
+        const home = { x: i % 2 === 0 ? 30 : 216, y: 120 + Math.floor(i / 2) * 60 };
+        place(orb, home.x, home.y);
+        stage.appendChild(orb);
+        let drag = null;
+        on(orb, "pointerdown", (e) => {
+          e.preventDefault();
+          const p = local(e);
+          drag = { dx: p.x - parseFloat(orb.style.left), dy: p.y - parseFloat(orb.style.top) };
+          orb.classList.add("held");
+          orb.setPointerCapture(e.pointerId);
+        });
+        on(orb, "pointermove", (e) => {
+          if (!drag) return;
+          const p = local(e);
+          place(orb, p.x - drag.dx, p.y - drag.dy);
+        });
+        on(orb, "pointerup", () => {
+          if (!drag) return;
+          drag = null;
+          orb.classList.remove("held");
+          const x = parseFloat(orb.style.left) + 27, y = parseFloat(orb.style.top) + 27;
+          if (Math.hypot(x - STAR.x, y - STAR.y) < 50) {
+            // Whoosh, into the wand!
+            orb.classList.add("gone");
+            place(orb, STAR.x - 27, STAR.y - 27);
+            star.style.setProperty("--c", sp.color || "#ffe066");
+            star.classList.remove("zap"); void star.offsetWidth; star.classList.add("zap");
+            setTimeout(() => orb.remove(), 500);
+            left--;
+            if (left === 0) finish();
+            else title.textContent = `${sp.icon} is in! Now drag the other one into the ⭐.`;
+          } else {
+            place(orb, home.x, home.y); // it floats back
+          }
+        });
+      });
+    }
+    function finish() {
+      offs.splice(0).forEach((f) => f());
+      stage.classList.add("glow");
+      title.textContent = opts.broken ? "🪄 My wand works again!" : `🪄 ${SPELLS[opts.spells[0]].icon} ${SPELLS[opts.spells[0]].name} is in my wand!`;
+      const ok = box.querySelector(".wf-ok");
+      ok.hidden = false;
+      ok.focus();
+      ok.onclick = () => { box.remove(); wandBusy = false; puff(witch.x, witch.y, "#ffe066", 30); then(); };
+    }
+
+    if (opts.broken) join();
+    else { crack.hidden = true; place(top, HOME.x, HOME.y); powers(); }
   }
 
   function writeInNotebook(spell, then) {
@@ -2427,6 +2753,7 @@
   const SELF = { id: "self", emoji: "🧙‍♀️", name: "The Good Witch", spell: "fire" };
   function openSelfIntro() {
     talkingTo = SELF;
+    introStep = 1;
     openMenu("masterScreen");
     lesson = null;
     $("lessonBox").hidden = true;
@@ -2448,6 +2775,8 @@
   }
   function leaveMaster() {
     if (lesson && !lesson.recharge) return; // finish the lesson first
+    if (wandBusy || (talkingTo && talkingTo.id === "self" && introStep)) return; // fix your wand first
+    if ($("learnBtn").textContent.startsWith("Put ") && !$("learnBtn").hidden) return; // put the spell in your wand first
     lesson = null;
     ++lessonToken;
     closeMenu();
@@ -2457,7 +2786,7 @@
       return;
     }
     latch.master = talkingTo ? talkingTo.id : null;
-    if (learned.size === SPELL_ORDER.length) banner = { text: "You know all 11 spells! Buy the 🧹 broom in the village to fly home.", t: 5 };
+    if (learned.size === SPELL_ORDER.length) banner = { text: `You know all ${SPELL_ORDER.length} spells! Buy the 🧹 broom in the village to fly home.`, t: 5 };
   }
 
   // Out of hearts: she wakes up at home... it was all a dream! Then the whole adventure starts again.
@@ -2474,9 +2803,9 @@
     stopInput();
     const n = learned.size;
     $("winText").textContent = n === SPELL_ORDER.length
-      ? "With all eleven spells remembered and a new broom, the good witch waved goodbye to the villagers and the ten masters, and flew home through the sunny sky."
+      ? "With all twelve spells remembered and a new broom, the good witch waved goodbye to the villagers and the ten masters, and flew home through the sunny sky."
       : "The good witch jumped on her new broom, waved goodbye to the villagers, and flew home. Maybe one day she'll come back to learn the rest of her spells!";
-    $("winInfo").textContent = `You got home on Day ${day} knowing ${n} of 11 spells.${n < 11 ? " Can you learn all 11 next time?" : " 🏆 You learned them all!"}`;
+    $("winInfo").textContent = `You got home on Day ${day} knowing ${n} of ${SPELL_ORDER.length} spells.${n < SPELL_ORDER.length ? ` Can you learn all ${SPELL_ORDER.length} next time?` : " 🏆 You learned them all!"}`;
     clearSave();
     show("powers", false);
     hideAll();
@@ -2530,6 +2859,7 @@
   const MENU_CLOSE = { houseScreen: leaveHouse, shopScreen: leaveShop, boatScreen: leaveBoat, masterScreen: leaveMaster, notebookScreen: closeNotebook };
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
+    if (wandBusy) return; // fixing the wand: use the mouse
     if (lesson && state === "menu") {
       // Number keys can press the runes too
       e.preventDefault();

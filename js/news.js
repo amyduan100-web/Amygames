@@ -4,6 +4,12 @@
 (function () {
   "use strict";
   const NEWS = [
+    { n: 9, date: "December 2026", icon: "🍰🧁", title: "New game: Real Bakery!",
+      text: "Customers come in and order. Bake it the real way: weigh the flour, crack the eggs gently (or fish out the shell!), whisk, knead, and take it out of the oven when it's golden. Learn cupcakes, pancakes, bread, pizza and birthday cakes!",
+      link: "games/bakery/index.html", play: "Play Real Bakery" },
+    { n: 8, date: "December 2026", icon: "🧙‍♀️🛠️", title: "Good Witch: the Fix spell!",
+      text: "The witch now remembers two spells: 🔥 Fire and 🛠️ Fix. Fix your broken wand at the start, then drag your spells into it. Every new spell from a master goes into your wand too. And the storm broke things on every island: shoot them with Fix (press 2) to fix them and get coins!",
+      link: "games/good-witch/index.html", play: "Play Good Witch" },
     { n: 7, date: "December 2026", icon: "🧪📄", title: "Mad Lab: instruction papers!",
       text: "Every experiment now comes with an instruction paper: what you need, and every step. Forgot a step? Click 📄 Instructions to read it again.",
       link: "games/mad-lab/index.html", play: "Play Mad Lab" },

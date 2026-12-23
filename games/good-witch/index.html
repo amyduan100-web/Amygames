@@ -108,6 +108,53 @@
     @keyframes rune-pop { from { transform: scale(0.2) rotate(-20deg); opacity: 0; } }
     .write-book .pencil { display: inline-block; animation: scribble 0.18s infinite alternate; }
     @keyframes scribble { from { transform: rotate(-18deg) translate(-3px, 2px); } to { transform: rotate(8deg) translate(3px, -2px); } }
+    /* Fixing the wand and putting spells into it */
+    .wand-fix {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 72;
+      width: min(340px, 92vw); padding: 14px 16px 16px; border-radius: 18px; text-align: center;
+      background: linear-gradient(#2c1d52, #1a1036); border: 2px solid #c9b9ff;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6); color: #fff; animation: book-open 0.35s ease-out;
+    }
+    .wf-title { font-weight: 800; min-height: 2.6em; margin-bottom: 8px; line-height: 1.3; }
+    .wf-stage {
+      position: relative; width: 300px; height: 220px; margin: 0 auto; border-radius: 14px; overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #463079, #24174a); touch-action: none; user-select: none;
+      transition: box-shadow 0.3s;
+    }
+    .wf-stage.glow { box-shadow: inset 0 0 60px rgba(255, 224, 102, 0.7); }
+    .wf-handle, .wf-top { position: absolute; width: 12px; border-radius: 6px; }
+    .wf-handle { left: 144px; top: 120px; height: 90px; background: linear-gradient(90deg, #4a2b14, #7a4a26, #4a2b14); }
+    .wf-top { height: 80px; background: linear-gradient(90deg, #6b3f1f, #a8693a, #6b3f1f); transform-origin: 50% 100%; }
+    .wf-top.grab { cursor: grab; box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.6); }
+    .wf-top::after { content: ""; position: absolute; inset: -14px -16px; } /* easier to grab */
+    .wf-star {
+      position: absolute; left: 50%; top: -26px; transform: translateX(-50%); font-size: 30px; line-height: 1;
+      border-radius: 50%; --c: #ffe066;
+    }
+    .wf-star.zap { animation: wf-zap 0.6s ease-out; }
+    @keyframes wf-zap { 40% { transform: translateX(-50%) scale(1.6); box-shadow: 0 0 30px 14px var(--c); background: var(--c); } }
+    .wf-crack {
+      position: absolute; left: 132px; top: 110px; width: 36px; height: 20px; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 20'%3E%3Cpolyline points='0,10 7,4 12,14 18,5 24,15 29,6 36,11' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+      filter: drop-shadow(0 0 4px #ff6b6b);
+    }
+    .wf-crack[hidden], .wf-bar[hidden] { display: none; }
+    .wf-spark { position: absolute; font-size: 20px; pointer-events: none; animation: wf-spark 0.7s ease-out forwards; }
+    @keyframes wf-spark { to { transform: translateY(-30px) scale(0.4); opacity: 0; } }
+    .wf-bar { height: 12px; margin: 10px auto 0; width: 300px; max-width: 100%; border-radius: 6px; background: rgba(255,255,255,0.15); overflow: hidden; }
+    .wf-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #9cf0c8, #ffe066); }
+    .wf-orb {
+      position: absolute; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 28px; cursor: grab; --c: #ffe066;
+      background: radial-gradient(circle at 35% 30%, #fff, var(--c) 45%, rgba(0,0,0,0.2));
+      box-shadow: 0 0 18px var(--c); animation: wf-bob 1.4s ease-in-out infinite;
+      transition: left 0.3s, top 0.3s, transform 0.45s, opacity 0.45s;
+    }
+    .wf-orb.held { cursor: grabbing; animation: none; transition: none; transform: scale(1.1); }
+    .wf-orb.gone { transform: scale(0.1); opacity: 0; }
+    @keyframes wf-bob { 50% { transform: translateY(-6px); } }
+    .wand-fix .wf-ok { margin-top: 12px; }
+    .wand-fix .wf-ok[hidden] { display: none; }
     .hud-btn.bump { animation: bump 0.5s ease-in-out 3; box-shadow: 0 0 18px rgba(255, 224, 102, 0.95); border-color: #ffe066; }
     @keyframes bump { 50% { transform: scale(1.4); } }
     .row.pick {
@@ -191,7 +238,7 @@
     <button class="hud-btn" id="bookBtn" type="button" title="Spell notebook: your spell passwords">📓</button>
     <button class="hud-btn" id="potionBtn" type="button" title="Drink a potion (H)">🧪 <span id="potions">0</span></button>
     <button class="hud-btn" id="breadBtn" type="button" title="Eat bread (B): +1 heart">🍞 <span id="bread">2</span></button>
-    <span>✨ <span id="found">1</span>/11</span>
+    <span>✨ <span id="found">1</span>/12</span>
     <button class="hud-btn" id="pauseBtn" type="button">Pause</button>
   </div>
 
@@ -208,6 +255,7 @@
         <li><b>Cast a spell:</b> hold the mouse to aim and charge, let go to cast. On a phone, hold on the right side.</li>
         <li><b>Magic shots:</b> you have 💫 30. When they run out, click the witch (or press R), pick a spell and enter its password to recharge.</li>
         <li><b>Change spell:</b> number keys, Q / E, or the buttons at the bottom. <b>H</b> drinks a 🧪 potion.</li>
+        <li><b>🛠️ Fix (key 2):</b> the storm broke things on every island. Shoot them 3 times with Fix to fix them, and people give you 💰 coins!</li>
         <li><b>Fly to other islands:</b> hold a spell's key (or its button) for 3 seconds. 🔥 Fire launches you like a rocket! Don't get hit while you wait.</li>
         <li>Help each master with a mission (often helping villagers in trouble!), and they'll teach you a spell.</li>
         <li>Monsters drop 💰 coins for the village shop. A 🧹 new broom takes you home!</li>

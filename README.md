@@ -5,15 +5,16 @@ Free little browser games by Amy. Play at https://amy.94me.fyi
 ## Games
 
 ### Good Witch 🧙‍♀️🏝️
-A thunderstorm broke the good witch's wand and broom. She fell onto a monster island and hit the ground so hard that she forgot all her spells except 🔥 Fire. Ten masters of magic live on the islands nearby. Help each master with a mission and they'll teach you a spell. Then buy a new broom and fly home!
+A thunderstorm broke the good witch's wand and broom. She fell onto a monster island and hit the ground so hard that she forgot all her spells except 🔥 Fire and 🛠️ Fix. First she uses Fix to fix her broken wand: drag the two pieces together, rub the crack until it's fixed, then drag 🔥 and 🛠️ into the star on top. Ten masters of magic live on the islands nearby. Help each master with a mission and they'll teach you a spell, and you drag that one into your wand too. Then buy a new broom and fly home!
 
 **Controls**
 - **Move**: WASD or the arrow keys. On a phone, drag on the left half of the screen.
 - **Cast a spell**: hold the mouse to aim and charge, then let go. On a phone, hold on the right half of the screen.
-- **Change spell**: number keys 1–9, 0 and -, or Q / E, the mouse wheel, or the buttons at the bottom of the screen.
+- **Change spell**: number keys 1–9, 0, - and =, or Q / E, the mouse wheel, or the buttons at the bottom of the screen.
 - **Magic shots**: you have 💫 30, and every spell you cast uses one. When they run out, click the witch (or press **R**). She asks "What spell do you want to do?" Pick one and enter its password from memory to get 30 shots again. If you forget, there's a "Peek in notebook 📓" button.
 - **H**: drink a 🧪 potion.
 - **B**: eat 🍞 bread to get back 1 ❤️ heart. (There's no hunger bar, so you never have to eat. Bread is like a little potion!)
+- **🛠️ Fix** (key 2): fixes things instead of fighting. The storm broke things on every island (houses, fountains, bikes, slides, clocks, boats...). Shoot one 3 times with Fix and it's fixed, and people give you 💰 coins to say thank you. Fix goes right through monsters without hurting them.
 - **P**: pause.
 - The 📜 mission line in the top-left corner always says what to do next.
 
@@ -23,7 +24,7 @@ A thunderstorm broke the good witch's wand and broom. She fell onto a monster is
 - 🏘️ **Village**: monsters can't get in. The shop sells:
   - 🧪 Potion: 15 coins
   - 🛡️ House shield crystal: 60 coins
-  - 🔮 New wand, which makes every spell do +1 damage: 150 coins
+  - 🔮 Wand crystal, which makes every spell do +1 damage: 150 coins
   - 🧹 New broom, which flies you home and wins the game: 300 coins
   - 🤝 **Trade with the villagers**: swap money, hearts and magic power (💫 shots).
     - 💰5 → 🍞 bread
@@ -296,6 +297,14 @@ You are a diver! 🏊 Swim with your scuba tank, meet real sea animals, learn ab
 - **🦀 Dig for crabs** on the deck! Every place has its own deck with its own things on top (palm trees, sea lions, a jungle hut, polar bears...). Click the sand to dig with your shovel. See the little holes? Real animals live in burrows under them: ghost crabs, soldier crabs, mole crabs, fiddler crabs, little lobster-looking mud lobsters and ghost shrimp, pipi and Pismo clams, strawberry hermit crabs, and the giant coconut crab (protected!). When you dig close, they run away deeper, so watch for wiggling sand and keep digging your tunnel. When one pops out, click it fast to grab it! In the Arctic you dig in the tundra soil for lemmings and Arctic ground squirrels, but under it is permafrost, frozen solid all year, so you can't dig there!
 - **⚓ Sunken treasure!** Every place has a real shipwreck (SS Yongala, Winfield Scott, an Amazon riverboat, HMS Terror, and SMS Cormoran with Tokai Maru near Guam), shown as a gold square on the map. Swim over gold coins 🪙 to pick them up, find compasses, old jars, rings and gems (the best ones are deep on the sea floor), and open the treasure chest for a golden crown 👑. Sell treasure at the boat.
 - **✈️ Fly** to 5 places: 🏝️ Coral Reef (Australia), 🌿 Kelp Forest (California), 🏞️ Amazon River (fresh water!), 🧊 Arctic Ocean, and the 🌊 Deep Pacific with the Mariana Trench. Each has its own animals: 53 in all, including a real sea snake on the reef!
+
+### Real Bakery 🍰🧁
+Customers come into your bakery and order. Bake it the real way, with your hands, then sell it!
+- **Every step is hands-on**: weigh the flour on the scale (hold the bag to pour, let go at the right number), scoop sugar and butter with a spoon (carry it slowly or it spills), crack eggs gently on the edge of the bowl (too hard and you have to fish out the shell), pour milk up to the line, stir round and round (too fast and it splashes), knead and roll dough, spread frosting or tomato sauce, and sprinkle things on top.
+- **The oven**: turn the knob to the real temperature (180°C for cookies, cupcakes and cake, 220°C for bread, 250°C for pizza), wait until it's hot, put the tray in, and take it out when it's golden, not raw and not burnt.
+- **6 recipes**: 🍪 cookies (you start with this one), then buy 🧁 cupcakes, 🥞 pancakes (flip them when the bubbles pop!), 🍞 bread (let the yeast make it rise), 🍕 pizza with the topping the customer wants, and 🎂 birthday cakes with one candle for each year.
+- Every recipe has a 📄 recipe paper with all the steps, and a real baking fact.
+- Mistakes cost stars. 3 stars = full price plus a tip. Buy ingredients, recipes, an 🔔 oven bell, a 🪧 sign and a 🎀 display case in the 🛒 Shop. Earn 💰500 to become the Best Bakery in Town 🏆.
 
 ## Emojis
 All the games show the same emoji pictures on every computer, iPad and phone. They come from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). The good witch has her own picture (`assets/witch.svg`), based on Twemoji, with long brown hair and a blue headband. The code that does this is in `js/emoji.js`.
