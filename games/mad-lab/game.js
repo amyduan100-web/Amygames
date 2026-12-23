@@ -303,7 +303,78 @@
     renderCrowd(-1);
     const host = $("stage");
     host.innerHTML = "";
-    runRecipe(exp, host, (q) => finishExperiment(exp, clamp(q, 0, 1)));
+    renderChips($("recipe"), exp.recipe, -1);
+    $("paperBtn").hidden = true;
+    // First you get the instruction paper, so you know exactly what to do
+    showPaper(exp, host, "📖 I'm ready — let's do it! 🧪", () => {
+      host.innerHTML = "";
+      $("paperBtn").hidden = false;
+      $("paperBtn").onclick = () => showPaper(exp, host, "Got it 👍", null);
+      runRecipe(exp, host, (q) => { $("paperBtn").hidden = true; finishExperiment(exp, clamp(q, 0, 1)); });
+    });
+  }
+
+  // ---------- the instruction paper ----------
+  const CUP_NAME = { bowl: "bowl", glass: "glass", bottle: "bottle", dish: "little dish", none: "" };
+  function stepHowTo(st, exp) {
+    const cup = CUP_NAME[exp.cup || "bowl"];
+    switch (st.do) {
+      case "scoop": return `Fill the 🥄 spoon with <b>${st.icon} ${st.item}</b> and carry it to the ${cup}. Do it <b>${st.n} time${st.n > 1 ? "s" : ""}</b>. Walk it over slowly, or it spills!`;
+      case "drops": return `Dip the dropper in the <b>${st.icon} ${st.item}</b>, let go of it over the ${cup}, then click it <b>${st.n} times</b> (one drop each quick click).`;
+      case "pour": return `Pick up the <b>${st.icon} ${st.item}</b> and tip it over the ${cup}. Pour up to the <b>green line</b> on the meter, then let go.${st.gentle ? " Hold it <b>low</b> so it pours slowly!" : " Low = slow, high = fast."}`;
+      case "stir": return `Stir the ${cup} with the ${st.tool}: <b>${st.laps} circles</b> round and round. Not too fast, or it splashes!`;
+      case "place": return st.mouth ? `Push the <b>${st.icon} ${st.item}</b> into the top of the bottle.` : `Lower the <b>${st.icon} ${st.item}</b> into the ${cup} <b>gently</b>. Drop it from high up and it cracks!`;
+      case "balloon": return {
+        rub: "Drag the 🎈 balloon onto the 🧶 <b>wool jumper</b> and rub it fast back and forth until the ⚡ static meter is <b>in the green</b>.",
+        lift: "Quick, before the static leaks away! Hold the balloon <b>just above the 📄 paper bits</b> and pick up <b>5</b>.",
+        wall: "Put the balloon on the 🧱 <b>wall</b> and let go. If it falls, rub it on the jumper again. ⚠️ Don't touch the <b>metal spoon</b>: it zaps all the static away!",
+      }[st.part];
+      case "punch": return `<b>Punch</b> the oobleck ${st.n} times with <b>fast</b> clicks. Click slowly and your fist sinks in!`;
+      case "sink": return "Push your 👇 finger into the oobleck <b>slowly</b>. Go fast and it turns hard!";
+      case "pump": return "Push the 💨 pump handle <b>all the way down</b>, then <b>all the way up</b>, again and again, until the rocket blasts off. Don't stop, or the air leaks out!";
+      case "dropin": return "Hold the 🍬 <b>mints</b> right over the top of the bottle and let go, so they all drop in <b>at once</b>.";
+      case "run": return "Then <b>quick</b>: drag 🧑‍🔬 yourself far away from the bottle before it erupts!";
+      case "paint": return "Dip the 🖌️ brush in the lemon juice, then paint over the <b>dots</b> on the paper to write <b>HI!</b> Dip it again when the brush is dry.";
+      case "heat": return "Hold the 🕯️ candle <b>under</b> the paper to warm it up until the message appears. ⚠️ If the flame <b>touches</b> the paper, it burns!";
+      case "wrap": return `Wrap the 🧵 wire around the nail: drag <b>${st.n} circles</b> around it.`;
+      case "wire": return "Connect the <b>red</b> wire to the <b>+</b> side of the 🔋 battery, and the <b>black</b> wire to the <b>−</b> side.";
+      case "attract": return `Move your magnet nail over the table and pick up <b>${st.n} 📎 paperclips</b>.`;
+      default: return "";
+    }
+  }
+  function youNeed(exp) {
+    const need = [];
+    const add = (t) => { if (!need.includes(t)) need.push(t); };
+    const cup = exp.cup || "bowl";
+    if (cup !== "none") add({ bowl: "🥣 a bowl", glass: "🥛 a tall glass", bottle: "🍾 a bottle", dish: "🍽️ a little dish" }[cup]);
+    for (const st of exp.recipe) {
+      if (["scoop", "drops", "pour", "place", "dropin"].includes(st.do)) add(`${st.icon} ${st.item.replace(" (all at once)", "")}`);
+      if (st.do === "scoop") add("🥄 a spoon");
+      if (st.do === "drops") add("💧 a dropper");
+      if (st.do === "stir") add(`${st.tool} a spoon to stir`);
+      if (st.do === "balloon") { add("🎈 a balloon"); add("🧶 a wool jumper"); add("📄 little bits of paper"); }
+      if (st.do === "pump") add("💨 a bike pump");
+      if (st.do === "paint") { add("🖌️ a paintbrush"); add("📄 paper"); }
+      if (st.do === "heat") add("🕯️ a candle (with a grown-up!)");
+      if (st.do === "wrap") { add("🔩 a big iron nail"); add("🧵 copper wire"); }
+      if (st.do === "wire") add("🔋 a battery");
+      if (st.do === "attract") add("📎 paperclips");
+    }
+    return need;
+  }
+  function showPaper(exp, host, btnText, onGo) {
+    const old = host.querySelector(".paper-wrap");
+    if (old) old.remove();
+    const wrap = el("div", "paper-wrap");
+    wrap.innerHTML = `<div class="paper-sheet">
+      <h3>📄 How to do it: ${exp.icon} ${exp.name}</h3>
+      <p class="need"><b>You need:</b> ${youNeed(exp).map((t) => `<span>${t}</span>`).join("")}</p>
+      <ol>${exp.recipe.map((st) => `<li>${stepHowTo(st, exp)}</li>`).join("")}</ol>
+      <button class="big-btn" type="button">${btnText}</button></div>`;
+    wrap.querySelector("button").onclick = () => { wrap.remove(); if (onGo) onGo(); };
+    // While you read it again, the experiment can't be touched (so nothing happens behind the paper)
+    wrap.addEventListener("pointerdown", (e) => e.stopPropagation());
+    host.appendChild(wrap);
   }
 
   function renderCrowd(grade) {
