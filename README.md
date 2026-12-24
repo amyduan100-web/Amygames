@@ -309,6 +309,17 @@ Customers come into your bakery and order. Bake it the real way, with your hands
 - Every recipe has a 📄 recipe paper with all the steps, and a real baking fact.
 - Mistakes cost stars. 3 stars = full price plus a tip. Buy ingredients, recipes, an 🔔 oven bell, a 🪧 sign and a 🎀 display case in the 🛒 Shop. Earn 💰500 to become the Best Bakery in Town 🏆.
 
+### Lost in the Arctic 🧊🐻‍❄️
+A **hard** survival game. Your little plane crashed on the frozen Arctic coast. Survive until the rescue plane finds you!
+- **Keep 5 things up**: ❤️ health, 🌡️ warmth, 🍖 food, 💧 water and ⚡ energy. It's -18°C in the day, -30°C at night, and -40°C in a blizzard.
+- **Search your plane** first: 2 cans of beans, 6 matches, a snow saw, a pot, fishing line and a warm scarf.
+- **Gather**: 🪵 driftwood on the beach (no trees grow this far north!), 🪨 stones, 🌿 tiny arctic willow, and 🧊 snow blocks (press ✋ on the snow with the saw). Some rocks sparkle: that's 💎 flint.
+- **Build** (press C): 🔥 campfire, 🏠 igloo (10 snow blocks), 🔱 spear, 🎣 fishing rod, 🔦 torch, 🧤 fur mittens and 🧢 fur hat, ⚡ fire striker (fires without matches), and the 📣 signal fire.
+- **At the fire**: warm up, add wood, melt snow into 💧 water, cook fish and meat (raw food can make you sick!), and light torches. Eating snow gives a little water but makes you colder.
+- **Dangers**: 🐻‍❄️ polar bears (they're scared of fire and torches, or poke them with a spear), ⚠️ thin grey ice that cracks, freezing water (you get cold 3 times faster until you dry off), and 🌨️ blizzards.
+- **Nights**: sleep in your igloo. A fire next to it keeps you cozy. The game saves every morning, and if you don't make it, you can try again from that morning.
+- **Rescue**: the plane first comes on day 4. When you hear its engine 🛩️, light your signal fire fast! If it doesn't see you, another one comes 2 days later.
+
 ## Emojis
 All the games show the same emoji pictures on every computer, iPad and phone. They come from [Twemoji](https://github.com/jdecked/twemoji) (CC-BY 4.0). The good witch has her own picture (`assets/witch.svg`), based on Twemoji, with long brown hair and a blue headband. The code that does this is in `js/emoji.js`.
 

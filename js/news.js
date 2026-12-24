@@ -4,6 +4,9 @@
 (function () {
   "use strict";
   const NEWS = [
+    { n: 13, date: "December 2026", icon: "🧊🐻‍❄️", title: "New HARD game: Lost in the Arctic!",
+      text: "Your plane crashed in the frozen Arctic. Keep warm by the fire, melt snow to drink, build an igloo, ice-fish and hunt. Watch out for polar bears, thin ice and blizzards! Can you survive until the rescue plane comes?",
+      link: "games/arctic/index.html", play: "Play Lost in the Arctic" },
     { n: 12, date: "December 2026", icon: "🚀👽", title: "New Planet: visit your alien friend's planet!",
       text: "Ask your alien friend \"🪐 Where is your home planet?\" and they'll put it on your star map with a 👽. Next time you look for a new home, land there: your friend and their family are waiting, and you're still best friends!",
       link: "games/new-planet/index.html", play: "Play New Planet" },
