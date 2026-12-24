@@ -90,6 +90,28 @@
     @media (max-width: 600px) { .view { height: 460px; } }
     .world { position: absolute; left: 0; top: 0; will-change: transform; }
     .sky { position: absolute; left: 0; right: 0; top: 0; background: linear-gradient(#8fd3ff, #cfefff); }
+    /* Night */
+    .sky.night { background: linear-gradient(#050b22, #142a55); overflow: hidden; }
+    .sky .moon { position: absolute; left: 900px; top: 8px; font-size: 30px; }
+    .sky .stars { position: absolute; left: 0; top: 6px; white-space: nowrap; color: #fff8c8; font-size: 14px; letter-spacing: 46px; opacity: 0.85; }
+    .fish.glow .em { animation: glowpulse 2.4s ease-in-out infinite; }
+    @keyframes glowpulse { 50% { opacity: 0.75; } }
+    .spark { position: absolute; z-index: 6; width: 5px; height: 5px; border-radius: 50%; background: #9ff; box-shadow: 0 0 8px 3px #3cf; pointer-events: none; animation: sparkfade 1.2s ease-out forwards; }
+    @keyframes sparkfade { to { opacity: 0; transform: scale(0.3); } }
+    .deckbtns button.night { background: #2b3a78; }
+    /* Home aquarium */
+    .aquarium { position: relative; height: 210px; border-radius: 14px; overflow: hidden; border: 6px solid #6b7d8c;
+      background: linear-gradient(#7fd6f5, #2b8fc7); transition: background 0.6s; margin-bottom: 8px; }
+    .aquarium.lightsoff { background: linear-gradient(#071430, #020812); }
+    .aquarium.lightsoff .aq-fish:not(.glows) { opacity: 0.25; }
+    .aq-sand { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #e9d8a6; }
+    .aquarium.lightsoff .aq-sand { background: #2a2a2a; }
+    .aq-deco { position: absolute; bottom: 8px; font-size: 34px; pointer-events: none; }
+    .aq-fish { position: absolute; left: 0; background: none; border: 0; padding: 0; cursor: pointer; line-height: 1; animation: aqswim 9s linear infinite; }
+    @keyframes aqswim { 0% { left: 4%; transform: scaleX(-1); } 49% { transform: scaleX(-1); } 50% { left: 82%; transform: scaleX(1); } 100% { left: 4%; transform: scaleX(1); } }
+    .aq-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #fff; font-weight: 700; padding: 20px; text-shadow: 0 1px 3px #000; }
+    .aq-info { min-height: 2.6em; margin: 4px 0 8px; }
+    .aq-free { border: 0; border-radius: 10px; padding: 4px 10px; font-weight: 800; background: #2f9e64; color: #fff; cursor: pointer; margin-left: 6px; }
     .ice { position: absolute; left: 0; right: 0; background: repeating-linear-gradient(90deg, #f4fbff 0 120px, #e2f2fa 120px 240px); }
     .floor { position: absolute; left: 0; right: 0; bottom: 0; }
     .decor { position: absolute; transform: translate(-50%, -100%); pointer-events: none; }

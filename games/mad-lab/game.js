@@ -63,6 +63,9 @@
     wrap: (n) => ({ do: "wrap", n }),
     wire: () => ({ do: "wire" }),
     attract: (n) => ({ do: "attract", n }),
+    dab: (item, icon, decoys) => ({ do: "dab", item, icon, decoys }),
+    lava: (n, color) => ({ do: "lava", n, color }),
+    grow: (n) => ({ do: "grow", n }),
   };
 
   const EXPS = [
@@ -103,6 +106,17 @@
       fact: "Salt water is denser than the egg. Add enough salt and the egg can't push it out of the way, so it floats instead of sinking.",
     },
     {
+      id: "milk", icon: "🥛", name: "Magic milk", pay: 5, lab: 1, cup: "dish", foam: false,
+      recipe: [
+        S.pour("milk", "🥛", 0.4, "#fbfaf4", [["💧", "water"], ["🧃", "juice"]]),
+        S.drops("red food dye", "🔴", 2, "#e0435a", [["☕", "coffee"], ["🍋", "lemon juice"]]),
+        S.drops("blue food dye", "🔵", 2, "#3a7bd5", [["🫒", "oil"], ["🧃", "juice"]]),
+        S.drops("yellow food dye", "🟡", 2, "#f2c230", [["🍶", "vinegar"], ["💧", "water"]]),
+        S.dab("dish soap", "🧼", [["🧂", "salt water"], ["💧", "water"]]),
+      ],
+      fact: "Milk has tiny drops of fat in it. Dish soap grabs onto the fat and pulls on the top of the milk, so the milk races away from the soap and carries the colours with it in swirls!",
+    },
+    {
       id: "oobleck", icon: "🫠", name: "Oobleck", pay: 5, lab: 1,
       recipe: [
         S.scoop("cornstarch", "🌽", 4, [["🌾", "flour"], ["🍬", "sugar"]]),
@@ -126,6 +140,16 @@
           { label: "lightest last", ask: "The lightest one floats on top. Pour it last, gently.", gentle: true }),
       ],
       fact: "Honey is the densest, then dish soap, then water, then oil. Pour the dense one first — and slowly — and it stays at the bottom instead of mixing.",
+    },
+    {
+      id: "lava", icon: "🫙", name: "Lava lamp", pay: 6, lab: 2, cup: "glass", layers: true, foam: false,
+      recipe: [
+        S.pour("water", "💧", 0.25, "#9fd0ef", [["🥛", "milk"], ["🧃", "juice"]], { gentle: true, label: "pour 💧 water first" }),
+        S.pour("oil", "🫒", 0.5, "#e8d77a", [["🍯", "honey"], ["🧴", "glue"]], { gentle: true, ask: "Now pour the oil on top, slowly. Oil and water don't mix!" }),
+        S.drops("food dye", "🎨", 4, "#d6336c", [["🫒", "oil"], ["🍋", "lemon juice"]]),
+        S.lava(3, "#d6336c"),
+      ],
+      fact: "Oil is lighter than water, so it floats on top and they never mix. The dye only mixes with water, so it sinks through the oil. The fizzy tablet makes gas bubbles that carry blobs of coloured water up. At the top the bubble pops, and the blob sinks back down!",
     },
     {
       id: "ink", icon: "🕵️", name: "Invisible ink", pay: 6, lab: 2, cup: "dish",
@@ -163,6 +187,16 @@
         S.stir(2),
       ],
       fact: "Yeast breaks hydrogen peroxide down very fast. The oxygen it gives off gets trapped by the soap, and the foam climbs out of the bottle.",
+    },
+    {
+      id: "crystals", icon: "💎", name: "Salt crystals", pay: 9, lab: 4, cup: "glass", foam: false,
+      recipe: [
+        S.pour("hot water (a grown-up pours it)", "♨️", 0.6, "#cfe6f5", [["🧊", "ice water"], ["🥛", "milk"]]),
+        S.scoop("salt", "🧂", 6, [["🍬", "sugar"], ["🌾", "flour"]]),
+        S.stir(4),
+        S.grow(5),
+      ],
+      fact: "Hot water can hold much more salt than cold water. As the water cools and slowly dries up, the salt can't stay in the water, so it comes out and builds crystals. Salt crystals are always shaped like little cubes!",
     },
     {
       id: "magnet", icon: "🧲", name: "Electromagnet", pay: 8, lab: 5, cup: "none",
@@ -339,6 +373,9 @@
       case "wrap": return `Wrap the 🧵 wire around the nail: drag <b>${st.n} circles</b> around it.`;
       case "wire": return "Connect the <b>red</b> wire to the <b>+</b> side of the 🔋 battery, and the <b>black</b> wire to the <b>−</b> side.";
       case "attract": return `Move your magnet nail over the table and pick up <b>${st.n} 📎 paperclips</b>.`;
+      case "dab": return "Dip the cotton bud in the <b>🧼 dish soap</b>, then touch it to the <b>middle</b> of the milk. Watch the colours!";
+      case "lava": return `Drop in the 💊 fizzy tablet <b>one piece at a time</b> (${st.n} pieces). Wait until the blobs <b>slow down</b> before you drop in the next one, or it foams over!`;
+      case "grow": return `Lay the ✏️ pencil with the string across the top of the glass. Then wait <b>${st.n} days</b> while the crystals grow. ⚠️ <b>Tap the 🐈 cat</b> to shoo it away if it tries to knock the glass!`;
       default: return "";
     }
   }
@@ -359,6 +396,9 @@
       if (st.do === "wrap") { add("🔩 a big iron nail"); add("🧵 copper wire"); }
       if (st.do === "wire") add("🔋 a battery");
       if (st.do === "attract") add("📎 paperclips");
+      if (st.do === "dab") { add("🧼 dish soap"); add("☁️ a cotton bud"); }
+      if (st.do === "lava") add("💊 a fizzy tablet");
+      if (st.do === "grow") { add("✏️ a pencil"); add("🧵 a piece of string"); }
     }
     return need;
   }
@@ -460,6 +500,9 @@
       case "wrap": return `🧵 wrap the wire ×${st.n}`;
       case "wire": return "🔋 connect the battery";
       case "attract": return `📎 pick up ${st.n} paperclips`;
+      case "dab": return "🧼 touch the middle";
+      case "lava": return `💊 fizzy tablet ×${st.n}`;
+      case "grow": return `⏳ wait ${st.n} days`;
       default: return "?";
     }
   }
@@ -1294,6 +1337,132 @@
       });
     }
 
+    // ===== MAGIC MILK: soap on a cotton bud, touched to the middle =====
+    function stepDab(st2) {
+      hint("Dip the cotton bud in the dish soap, then touch it to the MIDDLE of the milk!");
+      let spots = bowl.querySelector(".dye-spots");
+      if (!spots) {
+        spots = el("div", "dye-spots");
+        spots.innerHTML = ["#e0435a", "#3a7bd5", "#f2c230", "#e0435a", "#3a7bd5", "#f2c230"].map((c, k) => `<i style="background:${c};left:${18 + k * 12}%;top:${26 + (k % 3) * 18}%"></i>`).join("");
+        bowl.appendChild(spots);
+      }
+      let bad = 0, soap = null;
+      const jars = shelf(st2);
+      const bud = thing(`<span class="bud"></span>`, "bud-tool", homeX(), homeY());
+      draggable(bud, {
+        dy: -10,
+        move(p) { const j = jars.find((x) => over(p, x.node)); if (j) { soap = j.it; bud.classList.add("wet"); } },
+        up(p) {
+          const r = rect(bowl);
+          if (!over(p, bowl, 12)) { put(bud, homeX(), homeY()); return; }
+          if (!soap) { hint("You touched the milk... nothing happens. Dip the bud in the dish soap first!"); put(bud, homeX(), homeY()); return; }
+          if (!soap.ok) { bad += 1; hint(`Hmm, ${soap.name} doesn't do anything. It has to be dish soap!`); soap = null; bud.classList.remove("wet"); put(bud, homeX(), homeY()); return; }
+          const off = Math.hypot(p.x - r.cx, p.y - r.cy) / (r.w / 2);
+          put(bud, r.cx, r.cy - 10);
+          spots.classList.add("swirl");
+          hint(off < 0.4 ? "WHOOSH! The colours zoom away from the soap! 🌈" : "The colours swirl a bit... the middle works even better!");
+          finishStep((off < 0.4 ? 1 : 0.7) - bad * 0.3);
+        },
+      });
+    }
+
+    // ===== LAVA LAMP: drop in fizzy tablet pieces, one at a time =====
+    function stepLava(st2) {
+      if (st.layers.length) { st.layers[0].color = st2.color; paintBowl(); }
+      hint("Look, the dye sank right through the oil into the water! Now drop in a piece of fizzy tablet.");
+      let blobs = bowl.querySelector(".blobs");
+      if (!blobs) { blobs = el("div", "blobs"); bowl.appendChild(blobs); }
+      let n = 0, act = 0, bad = 0, spawnT = 0, quiet = 2;
+      count(`0 / ${st2.n} pieces`);
+      gaugeShow(0, 0.4, "#b98cff");
+      for (let k = 0; k < st2.n; k += 1) {
+        const pc = thing("💊", "place-tool tablet", homeX() + k * 36, homeY());
+        draggable(pc, {
+          up(p) {
+            if (!over(p, bowl, 20)) return;
+            pc.remove();
+            n += 1;
+            count(`${n} / ${st2.n} pieces`);
+            if (act > 0.4) { bad += 1; pop(rect(bowl).cx, rect(bowl).t, "🫧"); hint("Too soon! It foamed up over the top. Wait until the blobs slow down!"); }
+            else hint(n === 1 ? "Fizz! Look at the blobs go up... and down! 🟣" : "Fizz! The blobs are going again!");
+            quiet = 2;
+            act = 1;
+            if (n >= st2.n) setTimeout(() => { if (alive) finishStep(1 - bad * 0.3); }, 2600);
+          },
+        });
+      }
+      onTick = (dt) => {
+        act = Math.max(0, act - dt / 5);
+        gaugeSet(act);
+        spawnT -= dt;
+        if (act > 0.05 && spawnT <= 0) {
+          spawnT = 0.55 - act * 0.35;
+          const bl = el("i", "blob");
+          bl.style.left = rand(12, 78) + "%";
+          bl.style.background = st2.color;
+          bl.style.animationDuration = rand(2.4, 3.6) + "s";
+          blobs.appendChild(bl);
+          setTimeout(() => bl.remove(), 3600);
+        }
+        if (quiet > 0) { quiet -= dt; return; }
+        if (n > 0 && n < st2.n) hint(act > 0.4 ? "Bubbling lots... wait for it to slow down..." : act > 0.05 ? "The blobs are slowing down. Drop in the next piece now!" : "It stopped. Drop in the next piece!");
+      };
+    }
+
+    // ===== SALT CRYSTALS: hang the string, wait some days, keep the cat away =====
+    function stepGrow(st2) {
+      hint("Drag the ✏️ pencil with the string and lay it across the top of the glass.");
+      const pencil = thing("✏️", "grow-tool", homeX(), homeY());
+      draggable(pencil, {
+        up(p) {
+          const r = rect(bowl);
+          if (Math.abs(p.x - r.cx) < r.w / 2 + 14 && Math.abs(p.y - r.t) < 45) {
+            put(pencil, r.cx, r.t - 6);
+            pencil.style.pointerEvents = "none";
+            startDays();
+          } else put(pencil, homeX(), homeY());
+        },
+      });
+      function startDays() {
+        const strand = el("div", "strand");
+        bowl.appendChild(strand);
+        let day = 0, t = 0, bumps = 0, cat = null, catX = 0;
+        const catDays = [2, 4];
+        count(`Day 0 / ${st2.n}`);
+        hint("Now wait... the water slowly dries up and the salt comes out. ⏳");
+        const grow = (k) => { for (let c = 0; c < k; c += 1) { const x = el("i", "crystal"); x.style.top = rand(10, 92) + "%"; x.style.left = rand(-6, 6) + "px"; const sz = rand(5, 10) + day; x.style.width = x.style.height = sz + "px"; strand.appendChild(x); } };
+        onTick = (dt) => {
+          t += dt;
+          if (cat) {
+            const r = rect(bowl);
+            catX += dt * 70;
+            put(cat, catX, r.b - 24);
+            if (catX > r.l - 30) {
+              cat.remove(); cat = null; bumps += 1;
+              bowl.classList.remove("shake"); void bowl.offsetWidth; bowl.classList.add("shake");
+              [...strand.children].forEach((x, k) => { if (k % 2) x.remove(); });
+              hint("CRASH! The cat bumped the glass and lots of crystals fell off! 😿");
+            }
+          }
+          if (t >= 1.8) {
+            t = 0;
+            day += 1;
+            grow(3 + day);
+            count(`Day ${day} / ${st2.n}`);
+            if (!cat) hint(day < st2.n ? `Day ${day}: the crystals are growing! 💎` : "Look at all those crystals! 💎");
+            if (catDays.includes(day) && day < st2.n) {
+              catX = 10;
+              cat = thing("🐈", "cat", catX, rect(bowl).b - 24);
+              cat.style.pointerEvents = "auto";
+              hint("Oh no, the 🐈 cat wants to play with the glass! Tap it to shoo it away!");
+              listen(cat, "pointerdown", (e) => { e.stopPropagation(); if (!cat) return; pop(catX, rect(bowl).b - 50, "💨"); cat.remove(); cat = null; hint("Shoo! The cat ran away. 😺"); });
+            }
+            if (day >= st2.n) { onTick = null; finishStep(1 - bumps * 0.35); }
+          }
+        };
+      }
+    }
+
     function startStep() {
       reset();
       if (i >= steps.length) return finale();
@@ -1301,7 +1470,7 @@
       renderChips(recipeEl, steps, i);
       const fn = { scoop: stepScoop, drops: stepDrops, pour: stepPour, stir: stepStir, place: stepPlace, balloon: stepBalloon,
         punch: stepPunch, sink: stepSink, pump: stepPump, dropin: stepDropIn, run: stepRun, paint: stepPaint, heat: stepHeat,
-        wrap: stepWrap, wire: stepWire, attract: stepAttract }[st2.do];
+        wrap: stepWrap, wire: stepWire, attract: stepAttract, dab: stepDab, lava: stepLava, grow: stepGrow }[st2.do];
       fn(st2);
     }
 
@@ -1320,7 +1489,7 @@
       const avg = qs.length ? qs.reduce((a, b) => a + b, 0) / qs.length : 0;
       const big = avg >= 0.8;
       alive = false;
-      if (cup !== "none" && exp.id !== "rocket" && exp.id !== "egg" && exp.id !== "rainbow") {
+      if (cup !== "none" && exp.foam !== false && exp.id !== "rocket" && exp.id !== "egg" && exp.id !== "rainbow") {
         foamEl.style.height = (big ? 96 : 45 + avg * 45) + "%";
         bowl.classList.add("stirring");
       }

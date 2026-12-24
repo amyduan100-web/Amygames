@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mad Lab</title>
 <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
-<meta name="description" content="Do 11 real science experiments in your own lab — pour, measure, stir and watch them fizz. Charge a crowd to watch, buy a better lab, and become a scientist.">
+<meta name="description" content="Do 14 real science experiments in your own lab — pour, measure, stir and watch them fizz. Charge a crowd to watch, buy a better lab, and become a scientist.">
 <style>
   :root{
     --bg:#0d1520; --panel:#f5eddd; --ink:#22303d; --soft:#e9dcc6;
@@ -259,6 +259,29 @@
   .paper-btn{font:inherit; font-size:12.5px; font-weight:700; margin-left:auto; margin-right:10px; border:1px solid #d9cdb6;
     background:#fffaf0; color:#5b4a2c; border-radius:99px; padding:5px 12px; cursor:pointer}
   .paper-btn[hidden]{display:none}
+
+  /* magic milk */
+  .dye-spots{position:absolute; inset:8% 6% 10%; pointer-events:none; z-index:3; border-radius:0 0 50px 50px; overflow:hidden}
+  .dye-spots i{position:absolute; width:12px; height:9px; border-radius:50%; transition:transform 2.6s ease-out, opacity 2.6s}
+  .dye-spots.swirl{animation:milkswirl 3s ease-out forwards}
+  .dye-spots.swirl i{transform:scale(4.5,3) rotate(80deg); opacity:.85}
+  @keyframes milkswirl{to{filter:hue-rotate(40deg) saturate(1.3)}}
+  .bud{display:block; width:56px; height:5px; background:#fff; border-radius:3px; position:relative; box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .bud::before,.bud::after{content:""; position:absolute; top:-5px; width:15px; height:15px; border-radius:50%; background:#fff}
+  .bud::before{left:-8px} .bud::after{right:-8px}
+  .wet .bud::before{background:#8fe0d2}
+  /* lava lamp */
+  .blobs{position:absolute; left:8%; right:8%; top:30%; bottom:4%; pointer-events:none; z-index:3; overflow:hidden}
+  .blob{position:absolute; bottom:0; width:18px; height:22px; border-radius:50%; opacity:.92; animation:blob 3s ease-in-out forwards}
+  @keyframes blob{0%{bottom:0} 50%{bottom:80%; transform:scale(.85,1.1)} 100%{bottom:0}}
+  .tablet{font-size:30px}
+  /* salt crystals */
+  .grow-tool{font-size:34px; transform:translate(-50%,-50%) rotate(90deg)}
+  .strand{position:absolute; left:50%; top:-4px; width:2px; height:78%; background:#d9c9a8; z-index:3; pointer-events:none}
+  .crystal{position:absolute; background:#fff; border:1px solid #cfe3f0; box-shadow:0 0 5px #fff; transform:rotate(18deg); margin-left:-4px}
+  .cat{font-size:40px; z-index:6}
+  .bowl.shake{animation:shake .45s}
+  @keyframes shake{25%{transform:translateX(calc(-50% - 8px)) rotate(-4deg)} 75%{transform:translateX(calc(-50% + 8px)) rotate(4deg)}}
   .paper-wrap{position:absolute; inset:0; z-index:20; background:rgba(8,14,22,.55); display:grid; place-items:center; padding:12px}
   .paper-sheet{width:min(560px,100%); max-height:100%; overflow:auto; color:#2b2418; padding:16px 20px 14px; border-radius:6px;
     background:repeating-linear-gradient(#fffdf6 0 25px,#dfe8f2 25px 26px); box-shadow:0 12px 30px rgba(0,0,0,.45);

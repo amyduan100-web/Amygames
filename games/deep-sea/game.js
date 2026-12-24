@@ -68,6 +68,7 @@
   };
   const FACES_RIGHT = new Set(["🐢"]); // these emojis look to the right, all the others look left
   const NET_COST = 15, FOOD_COST = 10, FOOD_PACK = 5, MAX_PETS = 6;
+  const AQUA_SIZE = 8, AQUA_BIG = 16, AQUA_BIG_COST = 250, TICKET = 2; // home aquarium
 
   // ---------- Saved game ----------
   let S = null;
@@ -166,10 +167,16 @@
   const nearParked = () => D && !inSub() && Math.hypot(D.sub.x - D.park.x, D.sub.y - D.park.y) < 130;
   const health = () => (inSub() ? S.hull : S.hp);
   const zoneAt = (m) => ZONES.find((z) => m < z.bottom) || ZONES[ZONES.length - 1];
+  // At night, glowing animals swim up from the deep to eat near the top. It's the biggest migration on Earth!
+  // (Only the ones that really do it. Anglerfish and vampire squid stay deep down.)
+  const RISES = new Set(["lanternfish", "hatchetfish", "viperfish"]);
+  const depthOf = (a) => (S.night && RISES.has(a.id) ? [Math.min(a.d[0], 10), a.d[1]] : a.d);
 
   function startDive(place) {
     const P = PLACES[place], L = LAND[place];
     S.place = place;
+    // While you're away, people visit your home aquarium and buy tickets
+    if (S.aqua && S.aqua.length) S.aquaCash = Math.min(300, (S.aquaCash || 0) + S.aqua.length * TICKET);
     const map = makeMap(P.maxDepth);
     const view = $("view");
     view.innerHTML = `<div class="world" id="world"></div><div class="depthmark" id="depthMark"></div>` +
@@ -183,7 +190,7 @@
     if (P.kelp) for (let x = LAND_W + 260; x < W; x += rand(160, 260)) h += `<span class="kelpstalk" style="left:${x}px;top:${SKY + rand(10, 60)}px;height:${map.floorY - SKY - 40}px"></span>`;
     if (P.ice) h += `<div class="ice" style="left:${BOAT_X + 160}px;top:${SKY - 12}px;height:34px"></div>`;
     ZONES.forEach((z) => { if (z.top > 0 && z.top < P.maxDepth) h += `<div class="zone-line" style="top:${map.d2y(z.top)}px;left:${LAND_W}px"><span>${z.name} · ${meters(z.top)}</span></div>`; });
-    h += `<div class="sky" style="height:${SKY - (P.ice ? 12 : 0)}px"></div>`;
+    h += `<div class="sky${S.night ? " night" : ""}" style="height:${SKY - (P.ice ? 12 : 0)}px">${S.night ? `<span class="moon">🌙</span><span class="stars">✦ · ✧ · ✦ · · ✧ · ✦ · ✧ · · ✦ · ✧ · ✦ · · ✧ · ✦ · ✧ · ✦ · · ✧ · ✦</span>` : ""}</div>`;
     // The land: above the water it's beach or forest or ice, underwater it's a rocky cliff
     h += `<svg class="land" width="${LAND_W + 40}" height="${map.H}" viewBox="0 0 ${LAND_W + 40} ${map.H}">` +
       `<path d="M0 ${SKY - 50} L${LAND_W - 120} ${SKY - 50} Q${LAND_W - 40} ${SKY - 44} ${LAND_W} ${SKY} L${LAND_W + 10} ${SKY + 200} L${LAND_W - 10} ${map.H} L0 ${map.H} Z" fill="#5b5148"/>` +
@@ -210,7 +217,7 @@
       f.el.querySelector(".nm").textContent = p.name;
     });
     $("ink").innerHTML = "";
-    $("placeLabel").textContent = `${P.icon} ${P.name}`;
+    $("placeLabel").textContent = `${P.icon} ${P.name}${S.night ? " · 🌙 Night" : ""}`;
     renderHotbar(); renderSide(); hud();
     save();
   }
@@ -225,7 +232,8 @@
     const filter = (a.f || "") + (a.glow ? ` drop-shadow(0 0 8px ${a.glow})` : "");
     el.innerHTML = `<span class="em" style="${filter ? `filter:${filter}` : ""}">${a.e}</span><span class="tag"></span><span class="nm"></span>`;
     D.world.appendChild(el);
-    const top = D.map.d2y(a.d[0]), bot = D.map.d2y(Math.min(a.d[1], D.P.maxDepth));
+    const ad = depthOf(a);
+    const top = D.map.d2y(ad[0]), bot = D.map.d2y(Math.min(ad[1], D.P.maxDepth));
     const f = { a, el, em: el.querySelector(".em"), tag: el.querySelector(".tag"), x, y, size, dir: Math.random() < 0.5 ? -1 : 1, ty: y,
       band: [Math.max(SKY + 15, top), Math.min(D.map.floorY - size / 2, Math.max(bot, top + 20))], hits: 0, love: 0,
       dizzyUntil: 0, fleeUntil: 0, angryUntil: 0, calmUntil: 0, puffUntil: 0, defendAt: 0, cool: 0, speed: a.speed * rand(0.8, 1.2) };
@@ -359,13 +367,13 @@
     const v = $("view"), vh = v.clientHeight, vw = v.clientWidth;
     const lo = D.map.y2d(Math.max(SKY, D.cam.y - 300)), hi = D.map.y2d(Math.min(D.map.floorY, D.cam.y + vh + 300));
     const count = (id) => D.fish.filter((f) => f.a.id === id && !f.pet).length;
-    const cands = ANIMALS.filter((a) => !a.land && a.places.includes(D.place) && a.d[0] <= hi && Math.min(a.d[1], D.P.maxDepth) >= lo &&
+    const cands = ANIMALS.filter((a) => !a.land && a.places.includes(D.place) && (!a.night || S.night) && depthOf(a)[0] <= hi && Math.min(depthOf(a)[1], D.P.maxDepth) >= lo &&
       count(a.id) < (a.scale >= 2.5 ? 1 : a.size === "B" ? 2 : 4));
     if (!cands.length) return;
-    const w = cands.map((a) => (a.protect ? 0.5 : 1 / (1 + a.value / 120)));
+    const w = cands.map((a) => (a.protect ? 0.5 : 1 / (1 + a.value / 120)) * (S.night && a.glow ? 4 : 1));
     let r = Math.random() * w.reduce((s, x) => s + x, 0), a = cands[0];
     for (let i = 0; i < cands.length; i++) { r -= w[i]; if (r <= 0) { a = cands[i]; break; } }
-    const d = rand(Math.max(a.d[0], lo), Math.min(a.d[1], hi, D.P.maxDepth));
+    const d = rand(Math.max(depthOf(a)[0], lo), Math.min(depthOf(a)[1], hi, D.P.maxDepth));
     let x = 0;
     for (let t = 0; t < 12; t++) { x = clamp(D.sub.x + rand(-1.3, 1.3) * vw, LAND_W + 60, W - 60); if (Math.abs(x - D.sub.x) > Math.min(380, vw * 0.45)) break; } // nearby, but not right on top of you
     const f = makeFish(a, x, D.map.d2y(d));
@@ -453,6 +461,7 @@
     const dark = $("dark");
     let alpha = depth < 100 ? 0 : depth < 200 ? (depth - 100) / 100 * 0.35 : depth < 1000 ? 0.35 + (depth - 200) / 800 * 0.57 : 0.96;
     if (D.P.fresh) alpha = Math.min(0.55, depth / 40 * 0.55);
+    if (S.night) alpha = Math.max(alpha, 0.78); // night: dark everywhere, except your lights and the glowing animals
     if (alpha < 0.03) dark.style.display = "none";
     else {
       const R = val("light") * (inSub() ? 1 : 0.8), sx = sub.x - D.cam.x, sy = sub.y - D.cam.y;
@@ -481,6 +490,15 @@
       b.style.top = sub.y + (inSub() ? 0 : 6) + "px";
       b.style.width = b.style.height = rand(5, 11) + "px";
       D.world.appendChild(b); setTimeout(() => b.remove(), 1400);
+    }
+    // At night, tiny glowing plankton sparkle blue when you swim through them
+    if (S.night && !D.P.fresh && (vx || vy) && depth < 80 && now - (D.sparkAt || 0) > 70) {
+      D.sparkAt = now;
+      const s = document.createElement("span");
+      s.className = "spark";
+      s.style.left = sub.x - sub.face * 30 + rand(-18, 18) + "px";
+      s.style.top = sub.y + rand(-16, 16) + "px";
+      D.world.appendChild(s); setTimeout(() => s.remove(), 1200);
     }
     // Warnings: low air or low health means it's time to go up!
     const airPart = D.air / maxAir, hp = health();
@@ -1081,12 +1099,14 @@
       `<button type="button" data-deck="rest" ${S.hp >= 100 ? "disabled" : ""}>🩹 Rest<small>${S.hp >= 100 ? "You feel great!" : "Free!"}</small></button>` +
       `<button type="button" data-deck="fish">🎣 Fishing<small>From the dock</small></button>` +
       `<button type="button" data-deck="shop">🛒 Shop &amp; ✈️ Fly<small>Friends too</small></button>` +
+      `<button type="button" data-deck="aqua">🏠 Aquarium<small>${(S.aqua || []).length} animals</small></button>` +
+      `<button type="button" data-deck="night" class="${S.night ? "" : "night"}">${S.night ? "☀️ Wait for<small>morning</small>" : "🌙 Wait for<small>night</small>"}</button>` +
       `<button type="button" data-deck="water" class="quiet">🤿 Back in<small>the water</small></button>` +
       `</div>`;
     // A little picture of this place: the land, your deck, and the water with your boat
     const SC = SCENE[D.place];
-    h += `<div class="scene" style="--sky:${SC.sky};--sand:${L.ground};--sea:${D.P.water[0]}">` +
-      `<span class="sun">${SC.sun}</span>` +
+    h += `<div class="scene" style="--sky:${S.night ? "#0d1a3a" : SC.sky};--sand:${L.ground};--sea:${S.night ? "#0a2a4a" : D.P.water[0]}">` +
+      `<span class="sun">${S.night ? "🌙" : SC.sun}</span>` +
       `<div class="sc-land">${SC.land.map((x) => `<span>${x}</span>`).join("")}</div>` +
       `<div class="sc-deck"><span>🧍</span><span>${SC.deck.join("")}</span></div>` +
       `<div class="sc-sea"><span>🚤</span>${inSub() ? "<span>🚢</span>" : ""}${SC.sea.map((x) => `<span>${x}</span>`).join("")}</div></div>`;
@@ -1215,6 +1235,8 @@
     else if (a === "shop") openBoat("shop");
     else if (a === "fish") startFishing();
     else if (a === "water") closeDeck();
+    else if (a === "aqua") openAquarium();
+    else if (a === "night") toggleNight();
     else if (a === "fix") {
       const cost = Math.min(S.money, Math.ceil((100 - S.hull) / 2));
       S.money -= cost; S.hull = Math.min(100, S.hull + cost * 2); sound("ding"); save(); hud();
@@ -1225,6 +1247,65 @@
       sound("bubble"); newSand(); dig.note = "🌊 Whoosh! A wave washed in fresh sand. New animals dug burrows. Look for the holes!"; renderDeck();
     }
   });
+  // ---------- Day and night ----------
+  function toggleNight() {
+    S.night = !S.night;
+    deckOpen = false; $("deck").hidden = true; clearInterval(digTick);
+    startDive(D.place);
+    sound(S.night ? "bubble" : "ding");
+    if (!S.night) { say("☀️ Good morning! The glowing animals swam back down into the deep, dark water."); return; }
+    const list = ANIMALS.filter((a) => a.places.includes(D.place) && a.glow && !a.land);
+    const html = D.P.fresh
+      ? `<p>It's dark on the Amazon River. 🌙</p><p>💡 <b>Real fact:</b> almost no animals in fresh water can make their own light. Glowing animals live in the salty sea! But at night the <b>black caiman</b> comes out to hunt, and its eyes shine red in your lights. 😬</p>`
+      : `<p>🌙 Every night, <b>billions</b> of sea animals swim up from the deep, dark water to eat near the top. In the morning they swim back down. It's the <b>biggest animal journey on Earth</b>!</p>` +
+        `<p>Lots of them make their own light. That's called <b>bioluminescence</b>. Look for them glowing in the dark:</p><p style="font-size:22px">${list.map((a) => emo(a)).join(" ")}</p>` +
+        `<p>✨ The tiny sparkles in the water are glowing plankton. Swim through them!</p>`;
+    popup({ art: "🌙✨", title: "Night dive!", html, buttons: [{ label: "Let's dive! 🔦", cls: "green" }] });
+  }
+
+  // ---------- Home aquarium: keep your favorite animals ----------
+  let aquaDark = false, aquaInfo = "";
+  function openAquarium() {
+    S.aqua = S.aqua || [];
+    const size = S.aquaBig ? AQUA_BIG : AQUA_SIZE;
+    let tank = `<div class="aquarium${aquaDark ? " lightsoff" : ""}"><div class="aq-sand"></div><span class="aq-deco" style="left:8%">🪸</span><span class="aq-deco" style="left:70%">🪨</span><span class="aq-deco" style="left:86%">🌿</span>`;
+    S.aqua.forEach((id, i) => {
+      const a = BY_ID[id];
+      if (!a) return;
+      const top = 12 + ((i * 37) % 62), dur = 7 + ((i * 13) % 9);
+      const glow = a.glow ? `drop-shadow(0 0 ${aquaDark ? 12 : 5}px ${a.glow})` : "";
+      tank += `<button type="button" class="aq-fish${a.glow ? " glows" : ""}" data-aq="look-${i}" style="top:${top}%;animation-duration:${dur}s;animation-delay:-${i * 1.7}s;font-size:${(a.scale || 1) * 30}px"><span style="display:inline-block;filter:${a.f || ""} ${glow}">${a.e}</span></button>`;
+    });
+    if (!S.aqua.length) tank += `<div class="aq-empty">Your aquarium is empty! 🫧<br>Catch small animals ✋, then press <b>🏠 Keep</b> at the 🚤 boat (💰 Sell).</div>`;
+    tank += `</div>`;
+    const glowing = S.aqua.filter((id) => BY_ID[id] && BY_ID[id].glow).length;
+    let html = tank + `<p class="aq-info">${aquaInfo || `🐠 ${S.aqua.length}/${size} animals. Click an animal to learn about it.`}</p><div class="rows">`;
+    html += `<div class="row"><span class="ico">💡</span><span class="txt"><b>${aquaDark ? "Turn the lights on" : "Turn the lights off"}</b>${glowing ? `See your ${glowing} glowing animal${glowing > 1 ? "s" : ""} shine in the dark!` : "Glowing animals shine in the dark. Catch some on a 🌙 night dive!"}</span><button type="button" data-aq="lights">${aquaDark ? "☀️ On" : "🌙 Off"}</button></div>`;
+    html += `<div class="row"><span class="ico">🎟️</span><span class="txt"><b>Visitors</b>People pay ${money(TICKET)} per animal to see your aquarium every time you go diving.</span><button type="button" data-aq="cash" ${S.aquaCash ? "" : "disabled"}>Collect ${money(S.aquaCash || 0)}</button></div>`;
+    if (!S.aquaBig) html += `<div class="row"><span class="ico">🏠</span><span class="txt"><b>Bigger aquarium</b>Room for ${AQUA_BIG} animals instead of ${AQUA_SIZE}.</span><button type="button" data-aq="big" ${S.money < AQUA_BIG_COST ? "disabled" : ""}>${money(AQUA_BIG_COST)}</button></div>`;
+    html += `</div>`;
+    popup({ replace: true, art: "🏠🐠", title: "Your home aquarium", html, buttons: [{ label: "Back to the deck", cls: "quiet" }] });
+  }
+  $("popBody").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-aq]");
+    if (!b || b.disabled) return;
+    const k = b.dataset.aq;
+    sound("click");
+    if (k === "lights") { aquaDark = !aquaDark; aquaInfo = aquaDark ? "🌙 Lights off! Who glows in the dark?" : ""; }
+    else if (k === "cash") { S.money += S.aquaCash; aquaInfo = `🎟️ You collected ${money(S.aquaCash)} from happy visitors!`; S.aquaCash = 0; sound("cash"); }
+    else if (k === "big") { S.money -= AQUA_BIG_COST; S.aquaBig = true; aquaInfo = `🏠 Your aquarium is bigger now! Room for ${AQUA_BIG} animals.`; sound("ding"); }
+    else if (k.startsWith("look-")) {
+      const i = +k.slice(5), a = BY_ID[S.aqua[i]];
+      aquaInfo = `${emo(a)} <b>${a.name}</b>: ${pick(a.facts)} <button type="button" class="aq-free" data-aq="free-${i}">🌊 Let it go</button>`;
+    } else if (k.startsWith("free-")) {
+      const i = +k.slice(5), a = BY_ID[S.aqua[i]];
+      S.aqua.splice(i, 1);
+      aquaInfo = `🌊 Bye bye, ${a.name}! You took it back to the sea. It swam away happily.`;
+      sound("bubble");
+    }
+    save(); hud(); openAquarium();
+  });
+
   // Fishing: click to throw, wait, and when the float shakes, click fast!
   function startFishing() {
     fishing = { state: "ready", timer: 0 };
@@ -1292,8 +1373,11 @@
       all.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
       Object.entries(counts).forEach(([id, n]) => {
         const a = BY_ID[id];
-        body += `<div class="row"><span class="ico">${emo(a)}</span><span class="txt"><b>${a.name} ×${n}</b>${money(a.value)} each</span><b>${money(a.value * n)}</b></div>`;
+        const canKeep = S.tank.includes(id) && a.size === "S";
+        body += `<div class="row"><span class="ico">${emo(a)}</span><span class="txt"><b>${a.name} ×${n}</b>${money(a.value)} each${a.glow ? " · ✨ glows" : ""}</span><b>${money(a.value * n)}</b>` +
+          (canKeep ? `<button type="button" data-buy="keep-${id}" title="Put one in your home aquarium">🏠 Keep</button>` : "") + `</div>`;
       });
+      if (all.length) body += `<p class="note" style="margin:2px 0">🏠 <b>Keep</b> puts your favorite small animals in your home aquarium. Big ones are too big for it!</p>`;
       const lc = {};
       loot.forEach((id) => { lc[id] = (lc[id] || 0) + 1; });
       Object.entries(lc).forEach(([id, n]) => { const t = LOOT[id]; body += `<div class="row"><span class="ico">${t.e}</span><span class="txt"><b>${t.name} ×${n}</b>Treasure! ${money(t.value)} each</span><b>${money(t.value * n)}</b></div>`; });
@@ -1339,6 +1423,15 @@
       const total = [...S.tank, ...S.catch].reduce((s, id) => s + BY_ID[id].value, 0) + (S.loot || []).reduce((s, id) => s + LOOT[id].value, 0);
       S.money += total; S.tank = []; S.catch = []; S.loot = []; sound("cash");
       say(`💰 You sold everything for ${money(total)}!`);
+    } else if (k.startsWith("keep-")) {
+      const id = k.slice(5), a = BY_ID[id];
+      S.aqua = S.aqua || [];
+      const size = S.aquaBig ? AQUA_BIG : AQUA_SIZE;
+      if (S.aqua.length >= size) { say(`🏠 Your aquarium is full (${size} animals)! Let one go, or buy a bigger aquarium on the deck.`); return; }
+      S.tank.splice(S.tank.indexOf(id), 1);
+      S.aqua.push(id);
+      sound("bubble");
+      say(`🏠 The ${a.name} is swimming in your home aquarium now! See it with the 🏠 Aquarium button on the deck.`);
     } else if (k === "fix") {
       const cost = Math.min(S.money, Math.ceil((100 - S.hull) / 2));
       S.money -= cost; S.hull = Math.min(100, S.hull + cost * 2); sound("ding");

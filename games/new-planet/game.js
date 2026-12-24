@@ -247,7 +247,7 @@
     S.stars.forEach((s) => {
       const d = dist(at, s);
       const best = Math.max(0, ...s.planets.filter((p) => p.scanned).map(score));
-      const tag = (S.towns || []).some((t) => t.star === s.id) ? "🏠" : best >= 4 ? "🌍" : s.tip ? "⭐" : s.visited ? "✓" : "";
+      const tag = (S.towns || []).some((t) => t.star === s.id) ? "🏠" : s.planets.some((p) => p.friend) ? "👽" : best >= 4 ? "🌍" : s.tip ? "⭐" : s.visited ? "✓" : "";
       h += `<button type="button" class="star ${d > r && s.id !== S.at ? "far" : ""} ${S.sel === s.id ? "sel" : ""}" data-star="${s.id}" style="left:${s.x}%;top:${s.y}%;color:${s.color}">` +
         `<span class="tag">${tag}</span><span class="dot"></span><small>${s.name}</small></button>`;
     });
@@ -284,6 +284,7 @@
       } else {
         const p = s.planets[S.selPlanet];
         h += `<h2>🪐 ${p.name}</h2><p>${KINDS[p.kind].name}</p>`;
+        if (p.friend) h += `<p>👽💚 <b>${p.friend.name}'s home planet!</b> Your alien friend and their family live here. Land here and you'll be friends right away!</p>`;
         if (p.kind === "gas") {
           h += `<p>A giant ball of gas. There's no ground to land on! But it's great for ⛽ fuel.</p>`;
         } else if (p.scanned) {
@@ -314,7 +315,7 @@
       const d = dist(at, s);
       const fuel = Math.ceil(d * FUEL_PER);
       const days = Math.max(1, Math.round(d / 8));
-      h += `<h2>⭐ ${s.name}</h2><p>${s.visited ? "You've been here before." : "You've never been here!"}${s.tip ? " ⭐ The little alien said there's a beautiful planet here!" : ""}</p>`;
+      h += `<h2>⭐ ${s.name}</h2><p>${s.visited ? "You've been here before." : "You've never been here!"}${s.tip ? " ⭐ The little alien said there's a beautiful planet here!" : ""}${s.planets.some((p) => p.friend) ? ` 👽 Your friend ${s.planets.find((p) => p.friend).friend.name} lives here, on ${s.planets.find((p) => p.friend).name}!` : ""}</p>`;
       h += `<div class="stats"><div>⛽ Fuel <b>${fuel}</b></div><div>📅 Trip <b>${days} day${days > 1 ? "s" : ""}</b></div><div>🍞🫁 Uses <b>${days * 4} each</b></div></div>`;
       h += `<button type="button" class="act green" data-act="fly" ${sh.fuel < fuel ? "disabled" : ""}>🚀 Fly there!<small>${sh.fuel < fuel ? "Not enough fuel" : "Blast off"}</small></button>`;
       if (sh.fuel < fuel) {
@@ -777,12 +778,20 @@
       tiles, sel: null, tick: 0, landedDay: S.day, friends: false, met: false, survived: 0, seeds: false,
       event: null, leak: null, goals: {}, won: false, last: null, radioDay: -9, giftDay: S.day, roads: 3,
     };
+    // Landing on your alien friend's home planet? They're here, and you're still friends!
+    const fr = p.friend;
+    if (fr) {
+      Object.assign(S.colony, { friends: true, met: true, alienName: fr.name, alienLove: fr.love || 0, alienPlanet: { star: S.at, pi: S.selPlanet } });
+      S.colony.planet.life = "friendly";
+      placeAliens();
+    }
     save(); render();
     const P = S.colony.planet;
     const breath = P.air === 2 ? "Everyone steps outside and takes a big breath of fresh air. Ahhh! 😊" : P.air === 1 ? "The air is thin. You'll need to make more 🫁 air!" : "There's NO air outside! Everyone wears space helmets 🧑‍🚀 until you build 🫧 air makers.";
     popup({
       replace: true, art: "🛬🎉", title: `Welcome to ${name}!`,
       html: `<p>The ship lands with a big THUMP. ${breath}</p>` +
+        (fr ? `<p>👽💚 <b>${fr.name}</b> runs up and gives everyone a big hug! "You came to MY planet! Welcome, best friend!" Their family already built a 🛸 house next to your ship.</p>` : "") +
         `<p>🎲 You landed in a random place. Look around: every square is a real place! 🌱 soft ground, 🪨 hard rock, 🏜️ sand, 🧊 ice, 🌊 water, ⛰️ mountains${P.kind === "lava" ? ", 🔥 lava" : ""} and 🌿 alien plants.</p>` +
         `<ul><li>Click a square to see what can go there. 🌾 Farms and 🌳 trees need soft ground. Nothing goes on water except 🚰 pumps and 🛟 floating platforms. ⛏️ Dig mountains flat and 🪓 clear alien plants first.</li>` +
         `<li>Every day, ${S.colony.people} people need 🫁 air, 🍞 food and 💧 water. Watch the numbers at the top: a <b style="color:#c9473f">red</b> number means you're running out!</li>` +
@@ -1052,6 +1061,26 @@
   // ---------- Talking with your alien friends ----------
   const ALIEN_NAMES = ["Zibbo", "Blip", "Glorp", "Mimi", "Zuzu", "Pixel", "Wobble", "Nubi"];
   function alienName() { const c = C(); if (!c.alienName) c.alienName = pick(ALIEN_NAMES); return c.alienName; }
+  // Where your alien friend comes from. The first time you ask, they pick a planet and it goes on your star map.
+  function alienHome(c) {
+    if (c.alienPlanet) {
+      const s = S.stars[c.alienPlanet.star];
+      return s && s.planets[c.alienPlanet.pi] ? { s, p: s.planets[c.alienPlanet.pi], pi: c.alienPlanet.pi } : null;
+    }
+    const opts = [];
+    S.stars.forEach((s) => s.planets.forEach((p, pi) => {
+      if (s.id === c.star || p.kind === "gas" || p.kind === "lava" || p.friend) return;
+      if ((S.towns || []).some((t) => t.star === s.id && t.pi === pi)) return;
+      opts.push({ s, p, pi, sc: score(Object.assign({}, p, { life: "friendly" })) + Math.random() });
+    }));
+    if (!opts.length) return null;
+    const o = opts.sort((a, b) => b.sc - a.sc)[0];
+    o.p.life = "friendly";
+    o.p.scanned = true;
+    o.p.friend = { name: alienName(), love: c.alienLove || 0 };
+    c.alienPlanet = { star: o.s.id, pi: o.pi };
+    return { s: o.s, p: o.p, pi: o.pi };
+  }
   function talkAliens(history, byRadio) {
     const c = C(), name = alienName();
     c.alienLove = c.alienLove || 0;
@@ -1061,7 +1090,13 @@
     const NAMES = { food: "🍞 alien fruit", oxygen: "🫁 air bubbles", water: "💧 sparkly water", mat: "🧱 space metal" };
     const TOPICS = {
       how: ["👋 How are you?", () => pick([`I'm great! I just had a nap in a crater. 😴`, `Super duper! My antennas are extra wiggly today! 📡`, `I'm happy because YOU called me! 💚`, `A little sleepy... I stayed up looking at shooting stars! 🌠`])],
-      home: ["🌍 What's your planet like?", () => pick([`We live in round houses that float a little bit! 🛸`, `At night our sky has ${rint(2, 5)} moons! 🌙`, `Our rivers are fizzy, like soda! 🥤`, `We have bouncy mushrooms you can jump on! 🍄`])],
+      home: ["🪐 Where is your home planet?", () => {
+        const like = pick([`We live in round houses that float a little bit! 🛸`, `At night our sky has ${rint(2, 5)} moons! 🌙`, `Our rivers are fizzy, like soda! 🥤`, `We have bouncy mushrooms you can jump on! 🍄`]);
+        const hp = alienHome(c);
+        if (!hp) return `It's far, far away! ${like}`;
+        if (hp.s.id === c.star && hp.pi === c.pi) return `You're ON my home planet, silly! 🏡 ${like} I'm so happy you live here with us!`;
+        return `My home planet is 🪐 <b>${hp.p.name}</b>, near the star ⭐ <b>${hp.s.name}</b>! It's ${/^[aeiou]/i.test(KINDS[hp.p.kind].name) ? "an" : "a"} ${KINDS[hp.p.kind].name.toLowerCase()}. ${like} I put it on your 🗺️ star map with a 👽. My whole family lives there. If you ever go there, we'll still be friends! 💚`;
+      }],
       food: ["🍽️ What do you like to eat?", () => pick([`Moon cheese! And your Earth cookies. 🍪`, `Glowing purple space noodles! 🍜`, `Star jelly. It tastes like sparkles! ✨`, `Rocks! Just kidding! 😂 I like fruit!`])],
       joke: ["😂 Tell me a joke!", () => pick([`Why did the alien go to school? To get a little SPACE-ucation! 😂`, `What do you call a lazy alien? An un-identified LYING object! 🛸😂`, `How do aliens keep their pants up? With an ASTEROID belt! 🪐😂`, `What's an alien's favorite candy? Mars bars! 🍫😂`])],
       play: ["🎮 Want to play a game?", () => { c.happy = Math.min(100, c.happy + 3); return pick([`Space tag! You're it! 🏃💨 (Everyone had fun! 😊 +3)`, `Hide and seek! I'll hide behind a moon! 🌙 (Everyone had fun! 😊 +3)`, `Let's have a bouncy race on the mushrooms! 🍄 (Everyone had fun! 😊 +3)`]); }],
@@ -1078,6 +1113,8 @@
       const [q, answer] = TOPICS[id];
       const a = answer();
       if (!c.talked.topics.includes(id)) { c.talked.topics.push(id); c.alienLove = Math.min(10, c.alienLove + 1); }
+      // Their home planet remembers how good friends you are
+      if (c.alienPlanet) { const hp = alienHome(c); if (hp && hp.p.friend) hp.p.friend.love = c.alienLove; }
       sound("click"); save(); render();
       talkAliens([...history, ["me", q], ["them", `👽 ${a}`]].slice(-6), byRadio);
     };

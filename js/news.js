@@ -4,6 +4,15 @@
 (function () {
   "use strict";
   const NEWS = [
+    { n: 12, date: "December 2026", icon: "🚀👽", title: "New Planet: visit your alien friend's planet!",
+      text: "Ask your alien friend \"🪐 Where is your home planet?\" and they'll put it on your star map with a 👽. Next time you look for a new home, land there: your friend and their family are waiting, and you're still best friends!",
+      link: "games/new-planet/index.html", play: "Play New Planet" },
+    { n: 11, date: "December 2026", icon: "🧪🫙", title: "Mad Lab: 3 new experiments!",
+      text: "🥛 Magic milk (touch soap to the milk and the colours swirl!), 🫙 Lava lamp (drop the fizzy tablet in at just the right time) and 💎 Salt crystals (grow them for days, and shoo the cat away!).",
+      link: "games/mad-lab/index.html", play: "Play Mad Lab" },
+    { n: 10, date: "December 2026", icon: "🌙🐠", title: "Deep Sea: night dives and a home aquarium!",
+      text: "On the deck, press 🌙 Wait for night. In the dark, glowing animals swim up from the deep, and there are new night animals like the flashlight fish and firefly squid! Keep your favourite catches in your own 🏠 aquarium, then turn the lights off to watch them glow.",
+      link: "games/deep-sea/index.html", play: "Play Deep Sea" },
     { n: 9, date: "December 2026", icon: "🍰🧁", title: "New game: Real Bakery!",
       text: "Customers come in and order. Bake it the real way: weigh the flour, crack the eggs gently (or fish out the shell!), whisk, knead, and take it out of the oven when it's golden. Learn cupcakes, pancakes, bread, pizza and birthday cakes!",
       link: "games/bakery/index.html", play: "Play Real Bakery" },

@@ -263,6 +263,25 @@
       facts: ["Arctic ground squirrels sleep for about 8 months every year!"] },
   );
 
+  // ---------- Night animals: they only come out in the dark, and they glow! (night: true) ----------
+  A.push(
+    { id: "flashlightfish", name: "Flashlight Fish", e: "🐟", f: "brightness(0.35)", places: ["reef"], d: [5, 300], size: "S", value: 60, speed: 45, glow: "#bff", night: true,
+      eats: "Tiny shrimp and plankton",
+      facts: ["Flashlight fish have glowing patches under their eyes, made by glowing bacteria.", "They can blink their lights on and off to talk to each other and to confuse hungry fish."] },
+    { id: "combjelly", name: "Comb Jelly", e: "🪼", f: "hue-rotate(120deg) brightness(1.3) opacity(0.7)", places: ["reef", "arctic"], d: [0, 300], size: "S", scale: 0.8, value: 35, speed: 10, glow: "#f8f", night: true,
+      eats: "Tiny animals, and even other comb jellies",
+      facts: ["Comb jellies swim by waving rows of tiny hairs called combs, which shimmer like a rainbow.", "They have no stingers, and many kinds make their own blue-green light."] },
+    { id: "crystaljelly", name: "Crystal Jelly", e: "🪼", f: "grayscale(1) brightness(1.6) opacity(0.75)", places: ["kelp"], d: [0, 100], size: "S", value: 40, speed: 12, glow: "#7f7", night: true,
+      eats: "Tiny animals and other jellies",
+      facts: ["The crystal jelly is see-through, and the edge of its bell glows green.", "Scientists won a Nobel Prize in 2008 for studying its green glowing protein, called GFP."] },
+    { id: "krill", name: "Krill", e: "🦐", f: "hue-rotate(-20deg) brightness(1.1) opacity(0.85)", places: ["kelp", "arctic"], d: [0, 200], size: "S", scale: 0.7, value: 8, speed: 30, glow: "#6ef", night: true,
+      eats: "Tiny floating plants called phytoplankton",
+      facts: ["Krill have little lights on their bodies that glow blue-green.", "They swim up to the surface at night to eat, and go deep during the day to hide."] },
+    { id: "fireflysquid", name: "Firefly Squid", e: "🦑", f: "hue-rotate(200deg) brightness(0.8)", places: ["pacific"], d: [0, 400], size: "S", value: 70, speed: 35, glow: "#59f", night: true,
+      eats: "Small fish and shrimp",
+      facts: ["Firefly squid are covered in tiny blue lights.", "Every spring, millions of them come up at night in Toyama Bay in Japan and make the water glow blue!"] },
+  );
+
   // A little paragraph about every animal: real facts!
   const ABOUT = {
     clownfish: "Clownfish are small orange fish with white stripes that live in warm coral reefs. They make their home inside a sea anemone, a sea animal with stinging tentacles. A special slime on the clownfish's skin keeps it from getting stung, so the anemone protects it from bigger fish, and the clownfish helps keep the anemone clean. All clownfish are born male, and the biggest one in a group can change into a female and become the leader.",
@@ -321,6 +340,7 @@
   };
   // The Wikipedia page for each animal, to show a real photo
   const WIKI = {
+    flashlightfish: "Flashlightfish", combjelly: "Ctenophora", crystaljelly: "Aequorea victoria", krill: "Krill", fireflysquid: "Firefly squid",
     clownfish: "Ocellaris clownfish", bluetang: "Paracanthurus", parrotfish: "Parrotfish", puffer: "Tetraodontidae", lionfish: "Red lionfish",
     octopus: "Octopus cyanea", cleanershrimp: "Lysmata amboinensis", lobster: "Spiny lobster", moonjelly: "Aurelia aurita", turtle: "Green sea turtle",
     moray: "Moray eel", reefshark: "Whitetip reef shark", dolphin: "Common bottlenose dolphin", lanternfish: "Lanternfish", hatchetfish: "Marine hatchetfish",
